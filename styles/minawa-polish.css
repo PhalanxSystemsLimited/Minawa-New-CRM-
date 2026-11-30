@@ -395,9 +395,13 @@ html[data-theme=frost] p.empty::before{background:rgba(255,255,255,.12);border-c
 html[data-theme=dark] .side-sub .side-p::before{background:#3A3D44}
 
 /* ---------- theme change: the new theme spreads out from the switch ---------- */
+/* Theme change (1 Dec 2026): a soft diagonal sweep from the switch's side (right) to the left, with a feathered edge,
+   instead of the circle growing from the button. The old page stays still under it. */
 html.vt-theme::view-transition-old(root){animation:none;z-index:1}
-html.vt-theme::view-transition-new(root){animation:vtGrow .7s var(--e-io) both;z-index:2}
-@keyframes vtGrow{from{clip-path:circle(0 at var(--vt-x,80%) var(--vt-y,40px))}to{clip-path:circle(150vmax at var(--vt-x,80%) var(--vt-y,40px))}}
+html.vt-theme::view-transition-new(root){z-index:2;animation:vtSweep .8s cubic-bezier(.65,0,.35,1) both;
+  -webkit-mask-image:linear-gradient(110deg,transparent 40%,#000 60%);mask-image:linear-gradient(110deg,transparent 40%,#000 60%);
+  -webkit-mask-size:300% 100%;mask-size:300% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+@keyframes vtSweep{from{-webkit-mask-position:0% 0;mask-position:0% 0;filter:saturate(.9)}to{-webkit-mask-position:100% 0;mask-position:100% 0;filter:none}}
 
 /* ---------- phones ---------- */
 @media (max-width:767px){
@@ -1338,3 +1342,10 @@ html[data-theme=frost] .mgr-snd{background:rgba(255,255,255,.14);border-color:rg
 @media (max-width:820px){.su-steps{grid-template-columns:repeat(2,minmax(0,1fr))}.su-check{grid-template-columns:1fr}}
 html[data-theme=frost] .su-steps > button{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.25);color:#fff}
 html[data-theme=frost] .su-check > div{background:rgba(255,255,255,.12)}
+/* Theme switch buttons: the chosen one eases in, its icon turns once (sun spins, moon rocks, frost twirls) */
+.thm-b{transition:background-color .3s ease,color .3s ease,box-shadow .3s ease}
+.thm-b.on svg{animation:thmIn .6s cubic-bezier(.34,1.56,.64,1) both}
+.thm-b.thm-dark.on svg{animation-name:thmRock}
+@keyframes thmIn{from{transform:rotate(-90deg) scale(.6);opacity:.3}to{transform:none;opacity:1}}
+@keyframes thmRock{0%{transform:rotate(-40deg) scale(.7);opacity:.3}60%{transform:rotate(12deg)}100%{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.thm-b.on svg{animation:none}}
