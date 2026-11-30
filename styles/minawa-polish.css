@@ -1318,3 +1318,23 @@ html[data-theme=frost] .mgr-snd{background:rgba(255,255,255,.14);border-color:rg
 .nb-row .apt-t{min-width:64px;font-weight:700}
 .nb-who{flex:1;min-width:0;display:flex;flex-direction:column}.nb-who small{color:var(--muted);font-size:12px}
 @media (max-width:640px){.nb-row{flex-wrap:wrap}.nb-row .btn{margin-left:auto}}
+/* ===== Update 151: setting a building up (accountant and Admin) ===== */
+.su-intro{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between}
+.su-note{display:flex;gap:8px;align-items:flex-start;flex:1 1 420px;font-size:13.5px;color:var(--fg)}.su-note .ico{flex:none;margin-top:2px;color:var(--rust,#D95D39)}
+.su-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 14px}
+.su-steps > button{display:flex;align-items:center;gap:10px;text-align:left;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--surface);cursor:pointer;color:var(--fg);transition:border-color .2s,box-shadow .2s}
+.su-steps > button:hover{border-color:color-mix(in srgb,var(--rust,#D95D39) 40%,var(--line))}
+.su-steps > button[aria-current="page"]{border-color:var(--rust,#D95D39);box-shadow:0 0 0 3px color-mix(in srgb,var(--rust,#D95D39) 14%,transparent)}
+.su-n{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;flex:none;font-weight:700;font-size:13px;background:var(--surface-2);color:var(--muted)}
+.su-steps > button.ok .su-n{background:#16A34A;color:#fff}
+.su-steps > button[aria-current="page"] .su-n{background:var(--rust,#D95D39);color:#fff}
+.su-t{display:flex;flex-direction:column;min-width:0}.su-t b{font-size:13.5px}.su-t small{font-size:12px;color:var(--muted)}
+.su-form{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin:14px 0 8px}
+.su-form .form-row{margin:0;flex:1 1 180px}.su-form .su-wide{flex:2 1 320px}
+.su-form > .btn{flex:0 0 auto}
+.su-check{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:4px 0 14px}
+.su-check > div{display:flex;gap:8px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--surface-2);font-size:13.5px;color:#B45309}
+.su-check > div.ok{color:#15803D}
+@media (max-width:820px){.su-steps{grid-template-columns:repeat(2,minmax(0,1fr))}.su-check{grid-template-columns:1fr}}
+html[data-theme=frost] .su-steps > button{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.25);color:#fff}
+html[data-theme=frost] .su-check > div{background:rgba(255,255,255,.12)}

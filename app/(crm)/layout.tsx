@@ -31,7 +31,11 @@ export default async function CrmLayout({ children }: { children: React.ReactNod
   let approvals = 0;
   const jar = await cookies();
   const nav: NavProject[] = await Promise.all(projs.map(async p => {
-    if (!p.live) return { id: p.id, name: p.name, place: p.place, live: false, todo: 0 };
+    if (!p.live) {   // 30 Nov 2026: a building being set up may have its go-live request waiting
+      const s0 = await load(p.id, staff).catch(() => null);
+      approvals += s0 ? s0.approvals.filter(a => a.status === 'pending' && (staff.role === 'admin' || a.byId === staff.id)).length : 0;
+      return { id: p.id, name: p.name, place: p.place, live: false, todo: 0 };
+    }
     const s = await load(p.id, staff);
     approvals += s.approvals.filter(a => a.status === 'pending' && (staff.role === 'admin' || a.byId === staff.id)).length;
     // Payments this person hasn't seen on the project's Payments page yet.

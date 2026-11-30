@@ -3,7 +3,7 @@
 // details (block, floor, type, the maintenance billing plan new customers start on) and removes one added by mistake
 // while nobody has had it. Building managers and accountants see apartments and start new possessions.
 import { redirect } from 'next/navigation';
-import { requireAdmin, staffName } from './session';
+import { requireAdmin, requireRole, staffName } from './session';
 import { mutate } from './ops';
 import { log, at, rateTypes } from './engine';
 import { flatList, flatByApt, flatKey, parseFlats } from './people';
@@ -20,10 +20,12 @@ const APT_RE = /^[A-Z0-9][A-Z0-9 ()/.-]{0,24}$/;
 
 /** Add apartments to a building. */
 export async function addAptAction(fdata: FormData) {
-  const staff = await requireAdmin(), pid = S(fdata, 'pid'), fallback = `/apartments?p=${pid}`;
+  // 30 Nov 2026: an accountant may add apartments while the building is being set up (not billing yet).
+  const staff = await requireRole('accountant', 'admin'), pid = S(fdata, 'pid'), fallback = `/apartments?p=${pid}`;
   let msg = '', err = '';
   try {
     msg = await mutate(pid, staff, s => {
+      if (staff.role !== 'admin' && s.proj.live) throw new Error('Only the Admin adds apartments to a building that is billing');
       const list = s.settings.flats = s.settings.flats || [], who = staffName(staff);
       const apts = parseFlats(S(fdata, 'apts')), block = S(fdata, 'block').toUpperCase(), floor = S(fdata, 'floor'), type = S(fdata, 'type'), plan = planOf(S(fdata, 'plan'));
       if (!apts.length) throw new Error('Write the apartment number: one, a list (C-301, C-302) or a range (C-301 to C-310)');

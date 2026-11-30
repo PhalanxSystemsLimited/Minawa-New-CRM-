@@ -15,6 +15,7 @@ import { Go, A } from '../client';
 import { TabScroller } from '../Mobile';
 import { DocModal, OwnerModal, SendPickModal, TargetModal, PossessionModal } from './modals';
 import { PageIc } from '@/components/views/art';
+import { SetupWorkspace } from './setup';
 
 export type Tab = 'dashboard' | 'owners' | 'payments' | 'utilities' | 'electricity' | 'notices' | 'generator' | 'send' | 'follow' | 'messages' | 'settings';
 const TABS: [Tab, string, string][] = [['dashboard', 'Overview', ''], ['owners', 'Apartments', '/apartments'], ['payments', 'Payments', '/payments'], ['utilities', 'Utility bills', '/utilities'], ['electricity', 'Electricity bills', '/electricity'], ['generator', 'Generator charges', '/generator'], ['send', 'Send on WhatsApp', '/send'], ['follow', 'To do', '/todo'], ['messages', 'Messages', '/messages'], ['settings', 'Settings', '/settings']];
@@ -43,7 +44,12 @@ export async function projectPage(pid: string, sp: Record<string, string | undef
   const staff = await requireStaff();
   const proj = (await listProjects(staff)).find(p => p.id === pid);
   if (!proj) return <div className="card allclear"><div className="big">This building isn&apos;t open to you</div><Go href="/" className="btn">Back to the dashboard</Go></div>;
-  if (!proj.live) return notSetUp(proj.id, proj.name, proj.place, proj.kind, staff.role === 'admin');
+  // 30 Nov 2026: the accountant and the Admin set a building up here before it bills (components/views/setup.tsx).
+  if (!proj.live) {
+    if (staff.role === 'manager') return notSetUp(proj.id, proj.name, proj.place, proj.kind, false);
+    const s0 = await load(pid, staff);
+    return use(s0, () => SetupWorkspace({ s: s0, staff, sp }));
+  }
   const s = await load(pid, staff);
   try { s.managers = managersOf(pid, await (await getStore()).listStaff()); } catch { s.managers = []; }
   try { s.paySeen = (await cookies()).get(paySeenCookie(staff.id, pid))?.value || null; } catch { s.paySeen = null; }

@@ -7,7 +7,7 @@ import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import { currentStaff } from '@/lib/session';
 import { getStore } from '@/lib/store';
-import { liveProjects, autoDaily, load } from '@/lib/ops';
+import { liveProjects, projects, autoDaily, load } from '@/lib/ops';
 import { notesFor, type Note } from '@/lib/notify';
 import { payKey, paySeenCookie, NEW_DAYS } from '@/lib/pay-seen';
 import { addDays, todayPKT } from '@/lib/fmt';
@@ -27,6 +27,6 @@ export async function GET(req: Request) {
   const rev = await store.revision(), had = Number(new URL(req.url).searchParams.get('rev') || -1);
   // Notifications only when something changed since this screen last asked (they need every project loaded).
   let notes: Note[] | undefined;
-  if (had !== rev) { try { notes = notesFor(staff, await Promise.all((await liveProjects(staff)).map(p => load(p.id, staff)))); } catch (e) { console.error('notes', (e as Error).message); } }
+  if (had !== rev) { try { notes = notesFor(staff, await Promise.all((await projects(staff)).map(p => load(p.id, staff)))); /* set-up buildings too (go-live requests) */ } catch (e) { console.error('notes', (e as Error).message); } }
   return NextResponse.json({ counts, ran, rev, notes }, { headers: { 'Cache-Control': 'no-store' } });
 }

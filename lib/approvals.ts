@@ -9,15 +9,15 @@ import { PLAN_LABEL } from './types';
 import { blankOwner } from './seed';
 import { normPhone } from './importer';
 import { cur, log, at, nid, ownerById, balance, nextPeriodFor, rateOf, cardRate, billDateOf, hasGenerator, waive, rateTypes, rateFor, resyncFines,
-  sendDues, pushMsg, nextBillFor, anchorOf, reversePayment, correctCurrentBill, dueDayOf, leaveFigures, finalizeLeave, unitOf, periodLabel, isUtilBill } from './engine';
+  sendDues, pushMsg, quietly, runDaily, nextBillFor, anchorOf, reversePayment, correctCurrentBill, dueDayOf, leaveFigures, finalizeLeave, unitOf, periodLabel, isUtilBill } from './engine';
 import { fd, fm, rs, ord, addDays, diff } from './fmt';
-import { keepCustIds, nextCustId, flatByApt } from './people';
+import { keepCustIds, nextCustId, flatByApt, flatList } from './people';
 import { finalElec, billFinal, meterMode, hasFine, addElecFine } from './meter';
 
 export const KIND_LABEL: Record<ApprovalKind, string> = { elecfine: 'Electricity late fine', discount: 'Discount', generator: 'Generator charges', plan: 'Billing plan', rate: 'Monthly fee', adjust: 'Adjustment',
-  rates: 'Monthly fees', rules: 'Billing schedule', fine: 'Fine', announce: 'Announcement', possession: 'New possession', instalments: 'Instalment plan', due: 'Due date', posdate: 'Possession date', reverse: 'Reverse a payment', discontinue: 'Discontinue maintenance', leave: 'Customer left', apttype: 'Apartment type' };
+  rates: 'Monthly fees', rules: 'Billing schedule', fine: 'Fine', announce: 'Announcement', possession: 'New possession', instalments: 'Instalment plan', due: 'Due date', posdate: 'Possession date', reverse: 'Reverse a payment', discontinue: 'Discontinue maintenance', leave: 'Customer left', apttype: 'Apartment type', golive: 'Start billing (go-live)' };
 /** Changes for the whole project (not one owner). */
-export const PROJECT_KINDS: ApprovalKind[] = ['rates', 'rules', 'fine', 'announce', 'possession'];
+export const PROJECT_KINDS: ApprovalKind[] = ['rates', 'rules', 'fine', 'announce', 'possession', 'golive'];
 export const isProjectKind = (k: ApprovalKind) => PROJECT_KINDS.includes(k);
 
 type Disc = { kind: 'pct' | 'fixed' | 'none'; value: number; until: string | null };
@@ -87,6 +87,9 @@ function describeRaw(o: Owner | null, kind: ApprovalKind, c: Record<string, unkn
       return { summary: `Fine ${num(Number(c.feePct) * 10) / 10}%${c.fineArrears !== r.fineArrears ? (c.fineArrears ? ', old arrears fined too' : ', old arrears not fined') : ''}${c.apply ? `, applied now to the ${plural(n, 'late owner')}${c.send ? ' and sent them their new dues' : ''}` : ', for new overdue dues only'}`,
         before: `Fine ${r.feePct}%${r.fineArrears ? ', old arrears fined too' : ''}` };
     }
+    case 'golive': { const g = String(c.goLive), act = S.owners.filter(o => o.status === 'active'), owed = act.reduce((t, o) => t + (o.opening || 0) - (o.credit || 0), 0);
+      return { summary: `Start billing ${S.proj.name} from ${fm(g.slice(0, 7))}: ${plural(act.length, 'customer')} in ${plural(goFlats().length, 'apartment')}, ${rs(owed)} owed from before (opening balances); monthly fees ${S.rates.filter(r => !r.type.includes('+')).map(r => `${r.type} ${rs(r.amount)}`).join(', ')}`,
+        before: 'Set up, not billed yet' }; }
     case 'announce': { const a = audience(String(c.aud || 'all')), t = String(c.text || ''); return { summary: `Announcement on WhatsApp to ${a.label}: “${t.length > 160 ? t.slice(0, 160) + '…' : t}”`, before: 'Not sent' }; }
   }
   if (!o) return { summary: '', before: '' };
@@ -118,6 +121,7 @@ function noChange(o: Owner | null, kind: ApprovalKind, c: Record<string, unknown
   if (kind === 'rates') { const from = String(c.from); return ratesOf(c).every(([ty, v]) => cur().rates.some(x => x.type === ty && x.from === from && x.amount === v) || (v === rateFor(ty, from) && rateFor(ty, from) > 0)); }
   if (kind === 'rules') return !rulesDiff(c as unknown as RulesChange).length;
   if (kind === 'fine') return num(Number(c.feePct) * 10) === num(r.feePct * 10) && !!c.fineArrears === !!r.fineArrears && !c.apply;
+  if (kind === 'golive') return !!cur().proj.live;
   if (kind === 'announce' || kind === 'possession' || kind === 'instalments') return false;
   if (!o) return false;
   if (kind === 'due') return (o.dueDay || null) === (num(c.dueDay) || null);
@@ -155,6 +159,14 @@ function check(o: Owner | null, kind: ApprovalKind, c: Record<string, unknown>) 
     if (kind === 'fine' && !(Number(c.feePct) >= 0 && Number(c.feePct) <= 50)) throw new Error('The fine must be between 0% and 50%');
     if (kind === 'announce' && !String(c.text || '').trim()) throw new Error('Write the message first');
     if (kind === 'possession') checkPossession(c);
+    if (kind === 'golive') {
+      const S = cur(), g = String(c.goLive || '');
+      if (S.proj.live) throw new Error(`${S.proj.name} is billing already`);
+      if (!/^\d{4}-\d{2}-01$/.test(g)) throw new Error('Choose the month billing starts');
+      if (!S.owners.some(o => o.status === 'active')) throw new Error('Add the customers first');
+      const noRate = S.owners.filter(o => o.status === 'active' && !o.rate && !rateFor(o.type, g)).map(o => o.apt);
+      if (noRate.length) throw new Error(`These customers' apartment type has no monthly fee: ${noRate.slice(0, 8).join(', ')}${noRate.length > 8 ? '…' : ''}`);
+    }
     return;
   }
   if (!o || o.status !== 'active') throw new Error('This apartment has no current owner.');
@@ -196,6 +208,7 @@ export function applyChange(o: Owner | null, kind: ApprovalKind, c: Record<strin
       if (c.apply === 'current') for (const o of S.owners) if (o.status === 'active' && !o.exempt && correctCurrentBill(o, `new rates from ${fd(from)}`, d, t, who, from)) n++;
       return `Rates from ${fd(from)} saved${c.apply === 'current' ? `; ${n} current bill${n === 1 ? '' : 's'} corrected` : ''}`;
     }
+    case 'golive': return goLive(String(c.goLive), who);
     case 'rules': {
       const next = { ...S.settings.rules, ...(c as unknown as RulesChange) };
       S.settings.rules = next;
@@ -452,4 +465,27 @@ export function addPossession(c: Record<string, unknown>, who: string) {
   const next = nextBillFor(o);
   log(S.today, at(15), 'admin', `New possession: ${apt} (${String(c.type)}) handed over to ${String(c.name)} (customer ${cid}${c.cnic ? `, CNIC ${String(c.cnic)}` : ''}) on ${fd(possession)}, recorded by ${who}. ${PLAN_LABEL[plan]} billing; first bill on ${fd(next)}`, o.id);
   return { id: o.id, apt, next, cid };
+}
+
+/* ---------- starting to bill a project set up in the CRM (30 Nov 2026) ---------- */
+const goFlats = () => flatList();
+/** Billing starts: the project goes live from the first day of `g`; every customer's opening balance (what they owed
+ *  before) becomes an entry dated the day before, as an import does. The caller saves the project (live, go-live). */
+function goLive(g: string, who: string): string {
+  const S = cur(), d = S.today, t = at(15), first = addDays(g, -1);
+  S.proj.live = true; S.proj.goLive = g; S.goLive = g;
+  let n = 0;
+  for (const o of S.owners.filter(x => x.status === 'active')) {
+    const amt = (o.opening || 0) - (o.credit || 0);
+    if (amt && !S.entries.some(e => e.ownerId === o.id && e.kind === 'opening'))
+      S.entries.push({ id: 'E' + nid('e'), ownerId: o.id, project: S.project, d: first, kind: 'opening', amount: amt, desc: amt > 0 ? 'Opening balance · unpaid before the new system' : 'Opening credit · paid ahead', ref: null, pid: null });
+    n++;
+  }
+  // From today the daily run carries on. A start in the past: the bills for the days since are made now, quietly
+  // (nothing is sent for them), as an import does.
+  const yest = addDays(d, -1), from = addDays(g, -(S.settings.rules.billLead ?? 16));
+  if (from <= yest) quietly(() => { for (let x = from; x <= yest; x = addDays(x, 1)) { S.today = x; runDaily(x); } S.today = d; });
+  S.settings.lastRun = yest;
+  log(d, t, 'job', `Billing started for ${S.proj.name} from ${fm(g.slice(0, 7))} (${plural(n, 'customer')}), approved by ${who}`);
+  return `${S.proj.name} is billed from ${fm(g.slice(0, 7))}`;
 }
