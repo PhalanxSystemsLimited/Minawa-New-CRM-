@@ -77,6 +77,8 @@ export interface Owner {
   meterIn?: Reading | null; meterOut?: Reading | null;
   opening: number; openingLeft: number; credit: number; feeDue: number;
   exempt: boolean; exemptWhy: string | null; director: boolean;
+  /** Billing turned on for a flat that wasn't billed (30 Nov 2026): no period before this day is billed. */
+  billFrom?: ISODate | null;
   discount: Discount | null; abroad: boolean; invalidPhone: boolean; noPhone: boolean;
   rate: number | null;      // own rate, off the rate card
   status: 'active' | 'closed'; closedOn: ISODate | null;

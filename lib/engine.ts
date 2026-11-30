@@ -199,6 +199,7 @@ export function slotOf(o: Owner, k: number): Slot | null {
   // possessions recorded in the CRM (firstBill set) from their possession date.
   if (!o.firstBill && S.goLive > from) from = S.goLive;
   if (o.possessionKnown && o.possession > from) from = o.possession;
+  if (o.billFrom && o.billFrom > from) from = o.billFrom;   // billing turned on later: nothing before it
   const lb = lastBilled(o); if (lb && lb >= from) from = addDays(lb, 1);
   if (from > to) return null;
   return { k, from, to, due, billOn: addDays(due, -R().billLead), days: diff(due, from), full: Math.max(1, diff(due, start)) };

@@ -70,7 +70,7 @@ export const NOTICE_PRESETS: { key: string; label: string; title: string; text: 
 // Minawa's 2026 rate cards (monthly, from the "Maintenance Charges Year 2026" sheets, dated 02.09.26).
 // Country Club's sheet calls the double-level flats "3 Bed(D/L)"; the rate card calls them "4-Bed (D/L)": same type, Rs 10,000.
 export const RATE_CARDS: Record<string, { type: string; amount: number }[]> = {
-  cc: [{ type: '1-Bed', amount: 6000 }, { type: '2-Bed', amount: 8000 }, { type: '3-Bed', amount: 9000 }, { type: '3-Bed (D/L)', amount: 10000 }],
+  cc: [{ type: '1-Bed', amount: 6000 }, { type: '2-Bed', amount: 8000 }, { type: '3-Bed', amount: 9000 }, { type: '4-Bed (D/L)', amount: 10000 }],
   ow: [{ type: '1-Bed', amount: 5000 }, { type: '2-Bed', amount: 6000 }, { type: 'Cottage', amount: 8000 }],
   re: [{ type: 'Apartment', amount: 12000 }, { type: 'Apartment + generator', amount: 15000 }]
 };
@@ -79,7 +79,7 @@ export const RATE_FROM = '2026-01-01';
 export function normType(raw: string): string {
   const s = String(raw || '').toLowerCase().replace(/\s+/g, '');
   if (!s) return '';
-  if (/d\/?l|double/.test(s)) return '3-Bed (D/L)';
+  if (/d\/?l|double/.test(s)) return '4-Bed (D/L)';
   if (/cottage/.test(s)) return 'Cottage';
   if (/studio|^1-?bed/.test(s)) return '1-Bed';
   const m = s.match(/^(\d)-?bed/); if (m) return `${m[1]}-Bed`;

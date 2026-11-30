@@ -14,7 +14,8 @@ import { LiveTabs } from '@/components/Live';
 import { MONL, fm, fd, fds, dow, dowl, rs, todayPKT, addDays, diff, nowPKT, ord, hour12, short } from '@/lib/fmt';
 import { Ic, IcTile } from '@/components/icons';
 import { Empty, BuildingArt } from '@/components/views/art';
-import { Go, A, GoRow } from '@/components/client';
+import { Go, A, GoRow, ModalShell, CloseBtn, Submit } from '@/components/client';
+import { startBillingAction } from '@/lib/actions';
 import { viaHtml, when, ownerHref } from '@/components/views/bits';
 import { DocModal } from '@/components/views/modals';
 import { ActivityList, lastSeen } from '@/components/views/activity';
@@ -166,6 +167,23 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
       return <div className="strip nopos-card" data-tone="violet"><IcTile n="key" tone="violet" />
         <div className="strip-t"><b>{n} customer{n === 1 ? '' : 's'} with no possession date</b><span>Due on the 1st until a date is added · {per.map(x => `${x.p.name}: ${x.n}`).join(' · ')}{staff.role === 'admin' ? '' : ' · your dates go to the Admin for approval'}</span></div>
         <A href="/possession" className="btn sm primary"><Ic n="plus" s={14} /> Add possession dates</A></div>;
+    })()}
+    {(() => {
+      // 30 Nov 2026: flats that aren't billed (directors' flats, and flats with nothing on the 2026 sheet). The accountant
+      // (or the Admin) turns billing on for one at any time: it is billed from then on, never for the months before.
+      const rows = states.flatMap(s => s.owners.filter(o => o.status === 'active' && o.exempt).map(o => ({ s, o })));
+      if (!rows.length) return null;
+      const pick = sp.nb ? rows.find(x => `${x.s.project}:${x.o.id}` === sp.nb) : null;
+      return <><details className="strip nb-card" data-tone="slate"><summary><IcTile n="ban" tone="slate" />
+        <span className="strip-t"><b>{rows.length} flat{rows.length === 1 ? '' : 's'} not billed</b><span>Directors&apos; flats and flats with nothing on the 2026 sheet · {[...new Set(rows.map(x => x.s.proj.name))].join(', ')}</span></span>
+        <span className="btn sm">Show</span></summary>
+        <div className="nb-list">{rows.map(({ s, o }) => <div className="nb-row" key={s.project + o.id}>
+          <span className="apt-t">{o.apt}</span><span className="nb-who"><b>{o.name}</b><small>{s.proj.name}{o.director ? ' · Director' : ''}{o.exemptWhy ? ` · ${o.exemptWhy}` : ''}</small></span>
+          <A href={`/?nb=${encodeURIComponent(`${s.project}:${o.id}`)}`} className="btn sm">Start billing</A></div>)}</div></details>
+        {pick ? <ModalShell title={`Start billing ${pick.o.apt}`} closeKeys={['nb']}><form action={startBillingAction} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <input type="hidden" name="pid" value={pick.s.project} /><input type="hidden" name="oid" value={pick.o.id} /><input type="hidden" name="back" value="/" />
+          <div className="callout"><div><b>{pick.o.apt} · {pick.o.name}</b> ({pick.s.proj.name}) is not billed now{pick.o.director ? ' (director\'s flat)' : ''}. From {fd(pick.s.today > pick.s.goLive ? pick.s.today : pick.s.goLive)} it gets the normal monthly bills and reminders. Nothing is charged for the months before.</div></div>
+          <div className="m-actions"><CloseBtn keys={['nb']} /><Submit>Start billing</Submit></div></form></ModalShell> : null}</>;
     })()}
     <div className="lv-layout lv-dash">
     <div className="lv-main">

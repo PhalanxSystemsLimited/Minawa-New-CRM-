@@ -403,3 +403,24 @@ export async function waExtraAction(fdata: FormData) {
   await staffLog(me, `${staffName(me)} allowed ${amount} more WhatsApp customers for the next 24 hours on ${fmtNumber(number)} (${who.join(', ')}): ${reason}`);
   go('/admin#wa', `${fmtNumber(number)} can message ${amount} more customer${amount === 1 ? '' : 's'} in the next 24 hours`);
 }
+
+/* ---------- start billing a flat that isn't billed (30 Nov 2026) ---------- */
+/** Directors' flats and flats with nothing on the 2026 sheet are not billed. The accountant (or the Admin) can turn
+ *  billing on for one at any time: it is billed from today (or from go-live, if later), never for the months before. */
+export async function startBillingAction(fdata: FormData) {
+  const staff = await requireRole('accountant', 'admin'), pid = S(fdata, 'pid'), oid = S(fdata, 'oid'), b0 = S(fdata, 'back');
+  const back = /^\/(p\/|customers\/|\?|$)/.test(b0) && !b0.startsWith('//') ? b0 || '/' : '/';
+  let msg = '';
+  try {
+    msg = await mutate(pid, staff, s => {
+      const o = needOwner(s, oid);
+      if (!o.exempt) return `${o.apt} is already billed`;
+      const from = s.today > s.goLive ? s.today : s.goLive, who = staffName(staff);
+      o.exempt = false; o.exemptWhy = null; o.billFrom = from;
+      const text = `Billing turned on by ${who}: billed from ${fd(from)}${o.director ? ' (director\'s flat)' : ''}; nothing before that is charged.`;
+      o.notes.push({ d: s.today, by: who, text }); log(s.today, at(15), 'admin', `${o.apt}: ${text}`, o.id);
+      return `${o.apt} is billed from ${fd(from)}`;
+    }, { send: false });
+  } catch (e) { msg = `Not saved: ${(e as Error).message}`; }
+  go(back, msg);
+}
