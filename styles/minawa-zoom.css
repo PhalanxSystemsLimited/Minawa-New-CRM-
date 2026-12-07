@@ -25,3 +25,8 @@
 }
 /* Activity feed: the building and date line wraps instead of cutting off the date. */
 .lv-fi-t small{white-space:normal;overflow:visible;text-overflow:clip}
+/* Tables inside a pop-up window reach exactly to the window's edges (its padding is 20 px; 18 px on phones), not past them. */
+#modal .m-body .tbl-wrap{margin-left:-20px;margin-right:-20px;padding-left:20px;padding-right:20px}
+@media (max-width:767px){#modal .m-body .tbl-wrap{margin-left:-18px;margin-right:-18px;padding-left:18px;padding-right:18px}}
+/* When a required field is missing, the browser scrolls the window to it: leave room for the window's title bar. */
+#modal input,#modal select,#modal textarea,#modal .ph-check{scroll-margin-top:110px}

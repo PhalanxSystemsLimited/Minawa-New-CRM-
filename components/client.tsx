@@ -35,7 +35,10 @@ export function ModalShell({ title, wide, children, closeKeys = ['m', 'doc', 'id
   const r = useRouter(), without = useWithout(), card = useRef<HTMLDivElement>(null);
   const close = () => r.replace(without(...closeKeys), { scroll: false });
   useEffect(() => {
-    const f = card.current?.querySelector<HTMLElement>('input:not([type=radio]):not([type=hidden]),select,textarea,button.primary'); f?.focus();
+    // The first field you can type in (7 Dec 2026: not a hidden helper or a read-only field), without scrolling the window.
+    const f = Array.from(card.current?.querySelectorAll<HTMLElement>('input:not([type=radio]):not([type=checkbox]):not([type=hidden]):not([tabindex="-1"]):not([aria-hidden="true"]):not([readonly]):not([disabled]),select:not([disabled]),textarea:not([readonly]),button.primary') || [])
+      .find(x => x.getClientRects().length > 0);   // shown on screen (not inside a closed section)
+    f?.focus({ preventScroll: true });
     const k = (e: KeyboardEvent) => { if (e.key === 'Escape') close(); };
     document.addEventListener('keydown', k); return () => document.removeEventListener('keydown', k);
     // eslint-disable-next-line react-hooks/exhaustive-deps

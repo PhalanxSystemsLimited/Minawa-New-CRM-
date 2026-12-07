@@ -22,3 +22,5 @@ html[data-fast][data-theme=dark] .top { background: var(--bg) !important; backgr
 html[data-fast]:not([data-theme]) .m-back { background-color: rgba(15,23,42,.5); }
 /* No animated page swap when changing the theme. */
 html[data-fast]::view-transition-old(root), html[data-fast]::view-transition-new(root) { animation: none !important; }
+/* Windows and menus are solid: without the blur, a see-through window would show the page's text behind the form. */
+html[data-fast]:not([data-theme]) .m-card, html[data-fast]:not([data-theme]) .menu { background: #fff !important; }

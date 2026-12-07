@@ -545,7 +545,9 @@ html[data-theme=dark] .form-row input[type=month]{background:#141518;border-colo
 .ph-field.bad{border-color:var(--bad)}
 .ph-l{font-weight:700;font-size:13px}
 .ph-l .req{font-weight:600}
-.ph-check{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;border:0;padding:0}
+/* 7 Dec 2026: !important, because the window's "inputs are full width" rules made it as wide as the window and pushed it past
+   the right edge, so the window scrolled sideways and lost its left margin. */
+.ph-check,#modal .ph-check{position:absolute!important;width:1px!important;min-width:0!important;max-width:1px!important;height:1px!important;min-height:0!important;opacity:0;pointer-events:none;border:0!important;padding:0!important;margin:0!important;clip-path:inset(50%)}
 .ph-field{position:relative}
 .ph-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
 .ph-btns{display:flex;flex-wrap:wrap;gap:6px}
