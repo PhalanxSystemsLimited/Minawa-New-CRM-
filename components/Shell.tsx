@@ -128,18 +128,18 @@ function QuickActions({ projects, pid, role }: { projects: { id: string; name: s
   </details>;
 }
 
-/** Light, Dark or Frost. The choice is kept in a cookie (read before the page paints, so there is no flash). On phones
+/** Light or Dark (Frost removed 7 Dec 2026). The choice is kept in a cookie (read before the page paints, so there is no flash). On phones
  *  only the current theme shows; tapping it moves to the next one. */
-type Theme = 'light' | 'dark' | 'frost';
+type Theme = 'light' | 'dark';
 const THEMES: [Theme, string, React.ReactNode][] = [
   ['light', 'Light', <svg key="l" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="12" cy="12" r="4.2" /><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6" /></svg>],
   ['dark', 'Dark', <svg key="d" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z" /></svg>],
-  ['frost', 'Frost', <svg key="f" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 2.5v19M3.8 7.2l16.4 9.6M3.8 16.8l16.4-9.6M9.5 4l2.5 2.5L14.5 4M9.5 20l2.5-2.5 2.5 2.5M4 10.5l3.4.9-.9 3.4M20 13.5l-3.4-.9.9-3.4M4 13.5l3.4-.9-.9-3.4M20 10.5l-3.4.9.9 3.4" /></svg>],
 ];
 export function ThemeSwitch() {
   const [t, setT] = useState<Theme>('light');
   useEffect(() => {
-    const m = document.cookie.match(/(?:^|; )minawa-theme=(dark|frost)/), cur = (m ? m[1] : 'light') as Theme;
+    const m = document.cookie.match(/(?:^|; )minawa-theme=(dark)/), cur = (m ? m[1] : 'light') as Theme;
+    if (/(?:^|; )minawa-theme=frost/.test(document.cookie)) document.cookie = 'minawa-theme=light;path=/;max-age=31536000;samesite=lax';   // Frost was removed
     if (cur === 'light') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = cur;
     setT(cur);
   }, []);

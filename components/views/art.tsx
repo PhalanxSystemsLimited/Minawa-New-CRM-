@@ -1,6 +1,6 @@
 // Artwork made for this CRM (update 101, Nov 2026): page icons, pictures for empty and all-clear states, a small
 // apartment-block drawing for building cards, and simple charts. Everything is inline SVG or plain HTML and takes its
-// colours from the theme (styles/minawa-polish.css), so it works in Light, Dark and Frost. No hooks: usable anywhere.
+// colours from the theme (styles/minawa-polish.css), so it works in Light and Dark. No hooks: usable anywhere.
 import { Ic } from '@/components/icons';
 
 export type ArtTone = 'rust' | 'green' | 'amber' | 'blue' | 'violet' | 'red' | 'teal' | 'slate';

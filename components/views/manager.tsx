@@ -22,7 +22,7 @@ import { photoStore } from '@/lib/images';
 import { LivePayments } from '@/components/LivePayments';
 
 
-/** The slim shell around a building manager's pages: logo, building, his name, the theme (Light, Dark or Frost, his
+/** The slim shell around a building manager's pages: logo, building, his name, the theme (Light or Dark, his
  *  choice, kept in this browser) and Sign out. */
 export async function ManagerShell({ staff, signOut, children }: { staff: Staff; signOut: () => Promise<void>; children: React.ReactNode }) {
   const projs = await liveProjects(staff);
