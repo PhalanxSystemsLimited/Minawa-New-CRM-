@@ -47,7 +47,7 @@ export default async function Customer({ params, searchParams }: { params: Promi
           {kv([['Customer ID', <span className="num" key="i">{id}</span>], ['Full name', o.name],
             ['CNIC number', o.cnic ? <span className="num" key="c">{o.cnic}</span> : <span className="tag warn" key="c">Not on file</span>],
             ['CNIC expiry', o.cnicExpiry ? <span key="x">{fd(o.cnicExpiry)} {cs === 'expired' ? <span className="tag bad">{cnicNote(o.cnicExpiry, S.today)}</span> : cs === 'soon' ? <span className="tag warn">{cnicNote(o.cnicExpiry, S.today)}</span> : null}</span> : '—'],
-            ['Address on CNIC', o.cnicAddress || '—'], ['WhatsApp', o.noPhone || !o.phone ? 'none' : <span className="num" key="p">{o.phone}</span>], ['Email', o.email || '—'], ['Lives abroad', o.abroad ? 'Yes' : 'No']])}
+            ['Address on CNIC', o.cnicAddress || '—'], ['WhatsApp', o.noPhone || !o.phone ? 'none' : <span className="num" key="p">{o.phone}</span>], ['Messages go to', o.tenant?.on ? <span key="tn">Tenant: {o.tenant.name} · <span className="num">{o.tenant.phone || 'no number'}</span></span> : 'The owner'], ['Email', o.email || '—'], ['Lives abroad', o.abroad ? 'Yes' : 'No']])}
           {!past && (!o.cnic || cs !== 'ok') ? <p className="cell-sub" style={{ margin: '10px 0 0' }}>{!o.cnic ? 'Add the CNIC details with Edit details.' : cs === 'expired' ? 'Ask the customer for the renewed CNIC and update it with Edit details.' : cs === 'soon' ? 'The CNIC expires soon: ask for the renewed one when it is due.' : ''}</p> : null}
         </div>
         <div className="card"><h3 data-hic="building" data-tone="blue">Flat and dates</h3>

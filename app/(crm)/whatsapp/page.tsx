@@ -3,6 +3,7 @@
 import { requireStaff } from '@/lib/session';
 import { liveProjects, load } from '@/lib/ops';
 import { diff } from '@/lib/fmt';
+import { noWa } from '@/lib/engine';
 import { Go } from '@/components/client';
 import { waTestNumber } from '@/lib/whatsapp';
 import { WaLogBody } from '@/components/views/walog';
@@ -25,7 +26,7 @@ export default async function WhatsApp({ searchParams }: { searchParams: Promise
   const rows = await Promise.all((await liveProjects(staff)).map(async p => {
     const s = await load(p.id, staff), m = s.messages.filter(x => x.from === 'biz' && diff(s.today, x.d) <= 30);
     const c = (k: string[]) => m.filter(x => k.includes(x.status)).length;
-    return { p, total: m.length, ok: c(['sent', 'delivered', 'read']), queued: c(['queued']), pending: c(['pending']), bad: c(['failed', 'skipped']), noNumber: s.owners.filter(o => o.status === 'active' && !o.exempt && o.invalidPhone).length };
+    return { p, total: m.length, ok: c(['sent', 'delivered', 'read']), queued: c(['queued']), pending: c(['pending']), bad: c(['failed', 'skipped']), noNumber: s.owners.filter(o => o.status === 'active' && !o.exempt && noWa(o)).length };
   }));
   return <>
     {head}

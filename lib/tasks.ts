@@ -6,7 +6,7 @@
 //  · Admin: does none of these; sees the list to monitor who is responsible and what is late.
 // Tasks are worked out from the project's data every time (nothing extra is stored), so every screen agrees.
 import type { State, Staff } from './types';
-import { use, ownerById, failedList, instalmentStatus } from './engine';
+import { use, ownerById, failedList, instalmentStatus, tenantOn } from './engine';
 import { toDoGroups, pendingGroups } from './manual-send';
 import { addDays, rs, fm, periodText } from './fmt';
 import { meterMode, readDay } from './meter';
@@ -55,7 +55,7 @@ export function projectTasks(s: State): Task[] {
     }
     for (const m of failedList()) {
       const o = ownerById(m.ownerId), deadline = addDays(m.d, 2);
-      if (o.noPhone && DUES.includes(m.kind)) continue;   // on the printed vouchers list instead
+      if ((o.noPhone || (tenantOn(o) && !o.tenant!.phone)) && DUES.includes(m.kind)) continue;   // on the printed vouchers list instead
       out.push({ id: `fix:${m.id}`, role: 'accountant', project: s.project, pname: s.proj.name, what: o.noPhone ? 'Add a WhatsApp number' : 'Fix the WhatsApp number',
         detail: m.title, apt: o.apt, owner: o.name, since: m.d, deadline, overdue: late(deadline), href: `${P}/apartments/${o.id}?m=fix&from=todo` });
     }

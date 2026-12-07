@@ -130,7 +130,9 @@ export async function possessionAction(fdata: FormData) {
   const back = /^\/(apartments|p\/)/.test(b0) && !b0.startsWith('//') ? b0.replace(/[?&]m=possession\b.*$/, '') : `/p/${pid}/apartments`;
   const c = { apt: S(fdata, 'apt').toUpperCase(), block: S(fdata, 'block'), floor: S(fdata, 'floor'), type: S(fdata, 'type'), name: S(fdata, 'name').replace(/\s+/g, ' '), phone: S(fdata, 'phone'), email: S(fdata, 'email'),
     cnic: normCnic(S(fdata, 'cnic')) || '', cnicExpiry: S(fdata, 'cnicExpiry'), cnicAddress: S(fdata, 'cnicAddress').replace(/\s+/g, ' '),
-    possession: S(fdata, 'possession'), plan: S(fdata, 'plan') || 'monthly', note: S(fdata, 'note'), reading: S(fdata, 'reading') };
+    possession: S(fdata, 'possession'), plan: S(fdata, 'plan') || 'monthly', note: S(fdata, 'note'), reading: S(fdata, 'reading'),
+    // 7 Dec 2026: a rented flat: its WhatsApp messages can go to the tenant instead of the owner.
+    tenantOn: fdata.get('tenantOn') === 'on', tenantName: S(fdata, 'tenantName').replace(/\s+/g, ' '), tenantPhone: S(fdata, 'tenantPhone') };
   const again = `${back}${back.includes('?') ? '&' : '?'}m=possession${/^\/apartments\/?(\?|$)/.test(back) && !/[?&]p=/.test(back) ? `&p=${pid}` : ''}&pp=${encodeURIComponent(back)}${c.apt ? `&flat=${encodeURIComponent(c.apt)}` : ''}`;
   if (!c.apt) go(again, 'Choose the apartment from the list of available apartments');
   if (!c.name || !/^\d{4}-\d{2}-\d{2}$/.test(c.possession) || !c.type) go(again, 'Fill in the type, the customer\'s full name and the possession date');
@@ -140,6 +142,8 @@ export async function possessionAction(fdata: FormData) {
   if (!c.phone) go(again, 'Enter the customer\'s WhatsApp number');
   if (waDigits(c.phone).length < 10) go(again, 'That WhatsApp number looks too short. Include the country code, e.g. +92.');
   if (!/^\d+$/.test(c.reading)) go(again, 'Enter the meter reading now (numbers only)');
+  if (c.tenantOn && !c.tenantName) go(again, 'Enter the tenant\'s name');
+  if (c.tenantOn && waDigits(c.tenantPhone).length < 10) go(again, 'Enter the tenant\'s WhatsApp number, with the country code, e.g. +92.');
   // An Admin records it at once. A building manager's (or accountant's) possession waits for an Admin's approval:
   // until then the flat isn't billed.
   let out: { id?: string; next?: string; cid?: string; requested?: boolean } | null = null, err = '';

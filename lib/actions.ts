@@ -174,6 +174,17 @@ export async function editOwnerAction(fdata: FormData) {
       o.cnic = cnic; o.cnicExpiry = exp || null; o.cnicAddress = addr || null;
       if (!o.customerId) keepCustIds();
     }
+    // 7 Dec 2026: messages to the tenant instead of the owner (the accountant changes it here; it saves straight away).
+    if (fdata.has('tenantName') || fdata.has('tenantOn')) {
+      const on = fdata.get('tenantOn') === 'on', tn = S(fdata, 'tenantName').replace(/\s+/g, ' ').slice(0, 80), tpRaw = S(fdata, 'tenantPhone'), tp = tpRaw ? normPhone(tpRaw) : '';
+      if (on && !tn) throw new Error('Enter the tenant\'s name');
+      if (on && waDigits(tpRaw).length < 10) throw new Error('Enter the tenant\'s WhatsApp number, with the country code, e.g. +92.');
+      const was = o.tenant || null, next = tn || tp ? { name: tn, phone: tp, on } : null;
+      if (JSON.stringify(was) !== JSON.stringify(next)) {
+        ch.push(on ? `WhatsApp messages now go to the tenant ${tn} (${tp})` : was?.on ? 'WhatsApp messages go to the owner again' : `tenant ${tn || 'removed'}`);
+        o.tenant = next;
+      }
+    }
     o.abroad = fdata.get('abroad') === 'on';
     if (staff.role === 'admin') { const ex = fdata.get('exempt') === 'on'; if (ex !== o.exempt) { ch.push(ex ? 'now exempt' : 'no longer exempt'); o.exempt = ex; if (!ex) o.exemptWhy = null; } }
     if (ch.length) log(s.today, at(15), 'admin', `${o.apt} edited by ${staffName(staff)}: ${ch.join('; ')}`, o.id);

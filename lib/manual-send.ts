@@ -4,7 +4,7 @@
 // Everything here runs inside the engine (use(s, …)).
 import { bankOf } from './bank';
 import type { Message, Owner } from './types';
-import { cur, balance, duesBreakdown, billsOf, unpaidMaint, periodLabel, ownerById, feePct, fineOffer, utilKind, isUtilBill, elecDue } from './engine';
+import { cur, balance, duesBreakdown, billsOf, unpaidMaint, periodLabel, ownerById, feePct, fineOffer, utilKind, isUtilBill, elecDue, noWa, noWaWhy, waName, waPhone } from './engine';
 import { rs, fd, fm, fill, addDays, periodText } from './fmt';
 import { yearsText } from './requests';
 import { intl } from './dispatch';
@@ -66,7 +66,7 @@ export function ownerFacts(o: Owner) {
 
 /** Why a type can't go to this owner, or null if it can. */
 export function cantSend(o: Owner, type: SendType): string | null {
-  if (o.invalidPhone) return o.noPhone ? 'No WhatsApp number' : 'Number not on WhatsApp';
+  if (noWa(o)) return noWaWhy(o);
   if (type === 'custom' || type === 'queue') return null;
   if (o.exempt) return 'On hold';
   const f = ownerFacts(o);
@@ -124,7 +124,7 @@ type Item = Omit<SendItem, 'key' | 'fromMsg' | 'replaces'>;
 /** Writes one message of this type for the owner with today's figures. */
 export function compose(o: Owner, type: Exclude<SendType, 'queue'>, d: string, t: string, opts: Opts = {}, billId?: string, payId?: string): Item | null {
   const S = cur(), f = ownerFacts(o), bal = f.bal;
-  const base = { ownerId: o.id, apt: o.apt, name: o.name, phone: o.phone, to: intl(o.phone) };
+  const base = { ownerId: o.id, apt: o.apt, name: waName(o), phone: waPhone(o), to: intl(waPhone(o)) };
   // The PDF goes in as a link just above the sign-off (the voucher with the due date, or the receipt).
   const withPdf = (text: string, pdf: Message['pdf']) => { const l = pdfLine(pdf), rf = replyFoot(), f = text.endsWith(rf) ? rf : foot(); return l && text.endsWith(f) ? text.slice(0, -f.length) + l + '\n' + f : text; };
   const out = (kind: string, title: string, text: string, pdf: Message['pdf']): Item =>
@@ -285,6 +285,6 @@ export function composeQueued(m: Message, d: string, t: string): Omit<SendItem, 
   const v = m.vars || {};
   const text = m.kind === 'alert' && v.title ? noticeText(o, v.title, v.text || '')
     : lines(head(o, m.title || 'Message', ''), details(o), '', m.text.trim(), foot());
-  return { ownerId: o.id, apt: o.apt, name: o.name, phone: o.phone, to: intl(o.phone), kind: m.kind, title: m.title, text,
+  return { ownerId: o.id, apt: o.apt, name: waName(o), phone: waPhone(o), to: intl(waPhone(o)), kind: m.kind, title: m.title, text,
     pdf: m.pdf, pdfHref: m.pdf ? `/api/pdf/${S.project}/${m.pdf.kind}/${encodeURIComponent(m.pdf.id)}` : null };
 }

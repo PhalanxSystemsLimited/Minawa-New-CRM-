@@ -65,7 +65,7 @@ function describeRaw(o: Owner | null, kind: ApprovalKind, c: Record<string, unkn
       return { summary: `Monthly fees from ${fd(from)}: ${(ch.length ? ch : list).map(([ty, v]) => `${ty} ${rs(v)}`).join(', ')}`,
         before: (ch.length ? ch : list).map(([ty]) => `${ty} ${rateFor(ty, from) ? rs(rateFor(ty, from)) : 'no rate'}`).join(', ') };
     }
-    case 'possession': return { summary: `New possession: ${String(c.apt)} (${String(c.type)}${flatByApt(String(c.apt))?.type && flatByApt(String(c.apt))!.type !== String(c.type) ? `, changed from the apartment's ${flatByApt(String(c.apt))!.type}` : ''}) to ${String(c.name)}${c.cnic ? ` (CNIC ${String(c.cnic)}${c.cnicExpiry ? `, expires ${fd(String(c.cnicExpiry))}` : ''})` : ''} on ${fd(String(c.possession))}, ${PLAN_LABEL[(c.plan as Plan) || 'monthly'].toLowerCase()} billing`, before: 'Not possessed: not billed' };
+    case 'possession': return { summary: `New possession: ${String(c.apt)} (${String(c.type)}${flatByApt(String(c.apt))?.type && flatByApt(String(c.apt))!.type !== String(c.type) ? `, changed from the apartment's ${flatByApt(String(c.apt))!.type}` : ''}) to ${String(c.name)}${c.cnic ? ` (CNIC ${String(c.cnic)}${c.cnicExpiry ? `, expires ${fd(String(c.cnicExpiry))}` : ''})` : ''} on ${fd(String(c.possession))}, ${PLAN_LABEL[(c.plan as Plan) || 'monthly'].toLowerCase()} billing${c.tenantOn ? `; WhatsApp messages go to the tenant, ${String(c.tenantName)} (${String(c.tenantPhone)})` : ''}`, before: 'Not possessed: not billed' };
     case 'instalments': { const it = (c.items || []) as { amount: number; due: string }[], tot = it.reduce((a, x) => a + num(x.amount), 0);
       return { summary: `Old arrears of ${rs(tot)} in ${plural(it.length, 'instalment')}: ${it.map(x => `${rs(num(x.amount))} by ${fd(x.due)}`).join(', ')}`,
         before: o ? (o.instalments ? `A plan of ${plural(o.instalments.items.length, 'instalment')} (${rs(o.instalments.total)})` : `${rs(o.openingLeft || 0)} old arrears, due in full`) : '' }; }
@@ -452,7 +452,7 @@ export function addPossession(c: Record<string, unknown>, who: string) {
   // The customer's ID: the next in this building (the customers without a stored ID keep theirs from now on too).
   keepCustIds();
   const cid = nextCustId(), added = flatByApt(apt);
-  const o = blankOwner({ id: 'O' + nid('o'), project: S.project, apt: prev ? prev.apt : added?.apt || apt, block: String(c.block || '') || prev?.block || added?.block || apt.split(/[-\s]/)[0], type: String(c.type), name: String(c.name), phone: phone ? normPhone(phone) : '', email: String(c.email || ''),
+  const o = blankOwner({ id: 'O' + nid('o'), tenant: c.tenantOn ? { name: String(c.tenantName || ''), phone: normPhone(String(c.tenantPhone || '')), on: true } : null, project: S.project, apt: prev ? prev.apt : added?.apt || apt, block: String(c.block || '') || prev?.block || added?.block || apt.split(/[-\s]/)[0], type: String(c.type), name: String(c.name), phone: phone ? normPhone(phone) : '', email: String(c.email || ''),
     customerId: cid, cnic: c.cnic ? String(c.cnic) : null, cnicExpiry: /^\d{4}-\d{2}-\d{2}$/.test(String(c.cnicExpiry || '')) ? String(c.cnicExpiry) : null, cnicAddress: c.cnicAddress ? String(c.cnicAddress) : null,
     ...(!prev && (c.floor || added?.floor) ? { floor: String(c.floor || added?.floor || '') } : {}),
     possession, possessionKnown: true, firstBill: addDays(possession, S.settings.rules.graceDays ?? 25), plan, invalidPhone: !phone, noPhone: !phone,

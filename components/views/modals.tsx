@@ -21,7 +21,7 @@ import { intl } from '@/lib/dispatch';
 import { waTestNumber } from '@/lib/whatsapp';
 import { PhotoField } from '../PhotoField';
 import { AmountGuard } from '../AmountGuard';
-import { payLimits } from '@/lib/engine';
+import { payLimits, noWa, waName, waPhone, tenantOn } from '@/lib/engine';
 /** The amount checks under an amount field (21 Nov 2026). */
 const guard = (o: Owner) => { const l = payLimits(o); return <AmountGuard owed={l.owed} cap={l.cap} who={o.name} />; };
 import { photoStore } from '@/lib/images';
@@ -66,8 +66,8 @@ export function DocModal({ doc, flash }: { doc: string; flash?: string }) {
     const p = S.payments.find(x => x.id === id);
     if (p) {
       d = receiptDoc(p); title = `Receipt ${p.receipt}`;
-      const o = ownerById(p.ownerId), sent = !o.invalidPhone, rest = p.balAfter > 0;
-      const tail = sent ? ` The receipt goes to ${first(o.name)} on WhatsApp${rest ? `, showing the ${rs(p.balAfter)} still owed` : ''}.` : ` The receipt could not go on WhatsApp because ${o.noPhone ? 'there is no WhatsApp number on file; add it' : 'the number is not on WhatsApp; fix it'} in To do.`;
+      const o = ownerById(p.ownerId), sent = !noWa(o), rest = p.balAfter > 0;
+      const tail = sent ? ` The receipt goes to ${first(waName(o))}${tenantOn(o) ? ' (tenant)' : ''} on WhatsApp${rest ? `, showing the ${rs(p.balAfter)} still owed` : ''}.` : ` The receipt could not go on WhatsApp because ${tenantOn(o) ? 'the tenant has no WhatsApp number; add it in Edit details' : o.noPhone ? 'there is no WhatsApp number on file; add it' : 'the number is not on WhatsApp; fix it'} in To do.`;
       const msg = flash === 'proof' ? <><b>Payment confirmed.</b> {rs(p.amount)} from {o.name} is recorded.{tail}</>
         : flash === 'staff' ? <><b>Payment recorded.</b> {rs(p.amount)} from {o.name}.{tail}</> : null;
       extra = msg ? <div className={`callout ${sent ? 'good' : 'warn'} rc-flash`}><div>{msg}</div></div> : null;
@@ -247,6 +247,12 @@ export function OwnerModal({ m, o }: { m: string; o: Owner }) {
       <IdBox label="Customer ID" value={custId(o)} />
       <PersonFields prefix="eo" today={cur().today} required={false} nameLabel="Full name (as on the CNIC)" phoneLabel="WhatsApp number" values={{ name: o.name, cnic: o.cnic, cnicExpiry: o.cnicExpiry, cnicAddress: o.cnicAddress, phone: o.phone }} />
       <div className="form-row"><label htmlFor="eo-e">Email</label><input id="eo-e" name="email" type="email" defaultValue={o.email} /></div>
+      <div className="tn-box">
+        <label className="tn-tick"><input type="checkbox" name="tenantOn" defaultChecked={!!o.tenant?.on} /> <span><b>Send notifications to the tenant</b><small>Bills, reminders, notices and receipts go to the tenant on WhatsApp instead of the owner. The account stays the owner&apos;s.</small></span></label>
+        <div className="tn-fields grid2" style={{ gap: 10 }}>
+          <div className="form-row"><label htmlFor="eo-tn">Tenant name</label><input id="eo-tn" name="tenantName" type="text" maxLength={80} placeholder="Full name" defaultValue={o.tenant?.name || ''} /></div>
+          <div className="form-row"><label htmlFor="eo-tp">Tenant WhatsApp number</label><input id="eo-tp" name="tenantPhone" type="tel" inputMode="tel" placeholder="+92 300 1234567" defaultValue={o.tenant?.phone || ''} /></div>
+        </div></div>
       <div className="form-row"><label htmlFor="eo-ty">Apartment type</label><select id="eo-ty" name="type" defaultValue={o.type || ''}>{!baseTypes().includes(o.type) ? <option value="">{o.type ? `${o.type} (no monthly fee)` : 'Not set'}</option> : null}{baseTypes().map(t => <option key={t} value={t}>{t} · {rs(rateFor(t, cur().today))} a month</option>)}</select><div className="cell-sub">The apartment&apos;s type sets the monthly fee from the next bill.</div></div>
       <div className="form-row"><label htmlFor="eo-ps">Possession date (billing day)</label><input id="eo-ps" name="possession" type="date" required defaultValue={o.possessionKnown ? o.possession : ''} /></div>
       <div className="form-row"><label htmlFor="eo-pl">Billing plan (owner&apos;s choice)</label><select id="eo-pl" name="plan" defaultValue={o.plan || 'monthly'}>{Object.entries(PLAN_LABEL).filter(([k]) => k !== 'quarterly' || o.plan === 'quarterly').map(([k, l]) => <option key={k} value={k}>{l}{k === 'quarterly' ? ' (every 3 months, kept for this customer)' : k === 'sixmonthly' ? ' (due every 6 months on the possession day)' : k === 'annual' ? ' (due once a year on the possession day)' : ' (due every month on the possession day)'}</option>)}</select></div>
@@ -282,8 +288,8 @@ function SendModal({ o }: { o: Owner }) {
   const bal = balance(o);
   if (bal <= 0) return <ModalShell title="Send dues on WhatsApp"><div className="callout">Nothing owed, so there is nothing to send.</div><div className="m-actions"><CloseBtn label="Close" /></div></ModalShell>;
   return <ModalShell title="Send dues on WhatsApp" wide>
-    <div className="wa-to"><span className="wa-logo"><Wa /></span><div style={{ minWidth: 0 }}><div className="cell-sub">To</div><b className="num">{o.phone || 'No WhatsApp number'}</b>
-      <div className="cell-sub">Apartment {o.apt}, owner {o.name}.{waTestNumber() ? ` Testing mode: the chat opens with the test number +${waTestNumber()} instead.` : ''}</div></div></div>
+    <div className="wa-to"><span className="wa-logo"><Wa /></span><div style={{ minWidth: 0 }}><div className="cell-sub">To</div><b className="num">{waPhone(o) || 'No WhatsApp number'}</b>
+      <div className="cell-sub">Apartment {o.apt}, owner {o.name}{tenantOn(o) ? `; sent to the tenant, ${waName(o)}` : ''}.{waTestNumber() ? ` Testing mode: the chat opens with the test number +${waTestNumber()} instead.` : ''}</div></div></div>
     <div className="wa-att"><span className="pdf-ic" aria-hidden="true">PDF</span><div className="t"><b>Statement-{o.apt}-{cur().today}.pdf</b><span className="cell-sub">Optional: attach it in the chat</span></div>
       <a className="btn sm" href={`/api/pdf/${o.project}/statement/${o.id}`} download><Ic n="download" s={14} /> Download</a></div>
     <details className="wa-prev"><summary>Preview the PDF</summary><div><DocView d={statementDoc(o)} /></div></details>
@@ -366,6 +372,12 @@ export function PossessionModal({ preset = '', back = '' }: { preset?: string; b
     <IdBox label="Customer ID" value={nextCustId()} note={isAdmin() ? 'Given to this customer when you save.' : 'The next free ID; confirmed when the Admin approves.'} />
     <PersonFields prefix="np" today={S.today} phoneLabel="WhatsApp number" />
     <div className="form-row"><label htmlFor="np-e">Email (optional)</label><input id="np-e" name="email" type="email" /></div>
+    <div className="tn-box">
+      <label className="tn-tick"><input type="checkbox" name="tenantOn" defaultChecked={false} /> <span><b>Send notifications to the tenant</b><small>Bills, reminders, notices and receipts go to the tenant on WhatsApp instead of the owner. The account stays the owner&apos;s.</small></span></label>
+      <div className="tn-fields grid2" style={{ gap: 10 }}>
+        <div className="form-row"><label htmlFor="np-tn">Tenant name</label><input id="np-tn" name="tenantName" type="text" maxLength={80} placeholder="Full name" defaultValue='' /></div>
+        <div className="form-row"><label htmlFor="np-tp">Tenant WhatsApp number</label><input id="np-tp" name="tenantPhone" type="tel" inputMode="tel" placeholder="+92 300 1234567" defaultValue='' /></div>
+      </div></div>
     <h4 className="form-h">3 · Possession</h4>
     <div className="grid2" style={{ gap: 10 }}>
       <div className="form-row"><label htmlFor="np-d">Possession date</label><input id="np-d" name="possession" type="date" required defaultValue={S.today} /></div>

@@ -1,7 +1,7 @@
 // Send on WhatsApp (by hand): the one place to send anything. Three parts: send to owners (pick what and to whom, then
 // go through them one at a time; each chat opens with the message typed in), a maintenance notice (was the Notices tab),
 // and an announcement to all owners or a block (was in Settings; an accountant's needs an admin's approval).
-import { cur, apartments, aptOrder, balance, isAdmin } from '@/lib/engine';
+import { cur, apartments, aptOrder, balance, isAdmin, noWa, waName, waPhone, tenantOn } from '@/lib/engine';
 import { rs, fd, fds, t12 } from '@/lib/fmt';
 import { NOTICE_PRESETS } from '@/lib/defaults';
 import { NoticeComposer } from '@/components/NoticeComposer';
@@ -51,7 +51,7 @@ export default async function SendPage({ params, searchParams }: { params: Promi
         items: r.items.map(i => ({ key: i.msg.id, ids: i.ids, what: i.what, since: fds(i.msg.d) })) }))} />
     </>;
     if (mode === 'notice') {
-      const flats = apartments().filter(o => o.status === 'active').sort(aptOrder).map(o => ({ id: o.id, apt: o.apt, block: o.block, name: o.name, noPhone: o.invalidPhone }));
+      const flats = apartments().filter(o => o.status === 'active').sort(aptOrder).map(o => ({ id: o.id, apt: o.apt, block: o.block, name: waName(o), noPhone: noWa(o) }));
       const nblocks = [...new Set(flats.map(f => f.block).filter(Boolean))].sort();
       const sent = [...S.notices].reverse().slice(0, 30);
       const msgsOf = (n: typeof sent[number]) => S.messages.filter(m => m.kind === 'alert' && m.d === n.d && m.t === n.t);
@@ -96,7 +96,7 @@ export default async function SendPage({ params, searchParams }: { params: Promi
     const types = SEND_TYPES.map(t => t.key).filter(k => k !== 'queue') as Exclude<SendType, 'queue'>[];
     const rows: SendRow[] = apartments().filter(o => o.status === 'active').sort(aptOrder).map(o => {
       const f = ownerFacts(o), bal = balance(o);
-      return { id: o.id, apt: o.apt, block: o.block || '', name: o.name, phone: o.phone || '', hold: !!o.exempt, bal, balTxt: bal > 0 ? rs(bal) : bal < 0 ? `${rs(-bal)} credit` : 'Paid up',
+      return { id: o.id, apt: o.apt, block: o.block || '', name: tenantOn(o) ? `${waName(o)} (tenant)` : o.name, phone: waPhone(o) || '', hold: !!o.exempt, bal, balTxt: bal > 0 ? rs(bal) : bal < 0 ? `${rs(-bal)} credit` : 'Paid up',
         overdue: f.overdue, waiting: waiting.get(o.id) || [], last: lastSent.get(o.id) ? fds(lastSent.get(o.id)!) : null, sentToday: lastSent.get(o.id) === S.today,
         why: Object.fromEntries([...types.map(k => [k, cantSend(o, k)]), ['queue', waiting.has(o.id) ? cantSend(o, 'queue') : 'Nothing waiting']]) as Record<SendType, string | null> };
     });

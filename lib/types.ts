@@ -77,6 +77,9 @@ export interface Owner {
   meterIn?: Reading | null; meterOut?: Reading | null;
   opening: number; openingLeft: number; credit: number; feeDue: number;
   exempt: boolean; exemptWhy: string | null; director: boolean;
+  /** 7 Dec 2026: the flat is rented out; with `on`, its WhatsApp messages (bills, reminders, notices, receipts) go to the
+   *  tenant's number instead of the owner's. The account stays the owner's. */
+  tenant?: Tenant | null;
   /** Billing turned on for a flat that wasn't billed (30 Nov 2026): no period before this day is billed. */
   billFrom?: ISODate | null;
   discount: Discount | null; abroad: boolean; invalidPhone: boolean; noPhone: boolean;
@@ -100,6 +103,7 @@ export interface Owner {
 
 /** A flat the Admin added in Settings (one that has never had a customer in the CRM). Flats that have had a customer
  *  are known from their customer records. */
+export interface Tenant { name: string; phone: string; on: boolean }
 export interface FlatDef { apt: string; block: string; floor: string; type: string; d: ISODate; by: string;
   /** The maintenance billing plan a new customer starts on (they can still choose another at possession). */
   plan?: Plan | null; note?: string | null; editedBy?: string | null; editedD?: ISODate | null }

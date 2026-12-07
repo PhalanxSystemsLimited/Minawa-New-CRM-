@@ -2,7 +2,7 @@
 // late warning or receipt on paper. Every message the CRM couldn't send them waits here; the building manager prints
 // the vouchers in one PDF, delivers them by hand and marks them delivered. Call inside use(state, …).
 import type { Message, Owner } from './types';
-import { cur, ownerById, balance, aptOrder, periodLabel } from './engine';
+import { cur, ownerById, balance, aptOrder, periodLabel, noWa, noWaWhy } from './engine';
 
 export interface VoucherItem { msg: Message; what: string; pdf: { kind: 'bill' | 'receipt' | 'statement'; id: string }; /** Every waiting message this paper covers (marked delivered together). */ ids: string[] }
 export interface VoucherRow { o: Owner; why: string; items: VoucherItem[]; bal: number }
@@ -21,14 +21,14 @@ function paperOf(m: Message, o: Owner): VoucherItem {
 export function voucherRows(): VoucherRow[] {
   const S = cur(), by = new Map<string, Message[]>();
   for (const m of S.messages) if (m.status === 'failed' && m.from === 'biz' && DUES.includes(m.kind)) by.set(m.ownerId, [...(by.get(m.ownerId) || []), m]);
-  return S.owners.filter(o => o.status === 'active' && o.invalidPhone).sort(aptOrder).map(o => {
+  return S.owners.filter(o => o.status === 'active' && noWa(o)).sort(aptOrder).map(o => {
     const seen = new Map<string, VoucherItem>(), items: VoucherItem[] = [];
     for (const m of [...(by.get(o.id) || [])].reverse()) {   // newest first: one paper per document
       const it = paperOf(m, o), k = `${it.pdf.kind}:${it.pdf.id}`, had = seen.get(k);
       if (had) { had.ids.push(m.id); continue; }
       it.ids.push(m.id); seen.set(k, it); items.push(it);
     }
-    return { o, why: o.noPhone ? 'No WhatsApp number' : 'Number not on WhatsApp', items, bal: balance(o) };
+    return { o, why: noWaWhy(o), items, bal: balance(o) };
   });
 }
 

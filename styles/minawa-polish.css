@@ -1352,3 +1352,9 @@ html[data-theme=frost] .su-check > div{background:rgba(255,255,255,.12)}
 /* ===== Update 153: record a payment (accountant): bank fields only for a bank transfer, receipt number only for cash ===== */
 .rp-form:has(input[name="method"][value="Cash"]:checked) .rp-bank{display:none}
 .rp-form:has(input[name="method"][value="Bank transfer"]:checked) .rp-cash{display:none}
+/* ===== Update 155: messages to the tenant (new possession, Edit details) ===== */
+.tn-box{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--surface-2);display:flex;flex-direction:column;gap:10px}
+.tn-tick{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.tn-tick input{width:18px;height:18px;margin-top:2px;flex:none;accent-color:var(--rust,#D95D39)}
+.tn-tick span{display:flex;flex-direction:column}.tn-tick small{color:var(--muted);font-size:12px}
+.tn-box:not(:has(input[name="tenantOn"]:checked)) .tn-fields{display:none}

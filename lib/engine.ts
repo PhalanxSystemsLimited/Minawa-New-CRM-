@@ -183,6 +183,15 @@ export function monthCharge(o: Owner, p: string) {
   }
   return { amount: full, full, from: null as string | null };
 }
+/* ---------- who gets the WhatsApp messages (7 Dec 2026) ---------- */
+/** With "send to the tenant" on, the flat's messages go to the tenant (name and number); otherwise to the owner. */
+export const tenantOn = (o: Owner) => !!(o.tenant && o.tenant.on);
+export const waName = (o: Owner) => tenantOn(o) ? (o.tenant!.name || o.name) : o.name;
+export const waPhone = (o: Owner) => tenantOn(o) ? (o.tenant!.phone || '') : o.phone;
+/** No number to send to (the tenant's, when messages go to the tenant). */
+export const noWa = (o: Owner) => tenantOn(o) ? !o.tenant!.phone : o.invalidPhone;
+export const noWaWhy = (o: Owner) => tenantOn(o) ? 'No WhatsApp number for the tenant' : o.noPhone ? 'No WhatsApp number' : 'Number not on WhatsApp';
+
 /* ---------- possession-day schedule (Phase 2) ---------- */
 /** The day of the month a customer's dues fall due: their possession day, or the 1st with no possession date on file. */
 export const dueDayOf = (o: Owner) => o.possessionKnown ? +o.possession.slice(8) : 1;
@@ -524,13 +533,13 @@ export function pushMsg(o: Owner, d: string, t: string, m: MsgIn) {
   const msg: Message = { id: 'M' + nid('msg'), ownerId: o.id, project: S.project, d, t, from: 'biz', tpl: null, vars: null, pdf: null,
     status: 'queued', waId: null, error: null, manual: false, shot: false, sentAt: null, ...m };
   if (msg.from === 'biz') {
-    if (o.invalidPhone) { msg.status = 'failed'; msg.error = o.noPhone ? 'No WhatsApp number on file' : 'Number not on WhatsApp'; }
+    if (noWa(o)) { msg.status = 'failed'; msg.error = tenantOn(o) ? 'No WhatsApp number for the tenant' : o.noPhone ? 'No WhatsApp number on file' : 'Number not on WhatsApp'; }
     else if (SEEDING) msg.status = 'read';
     else if (QUIET) { msg.status = 'skipped'; msg.error = 'Made while catching up past days on import, not sent'; }
     else msg.status = 'pending';   // sent by hand: waits in Send on WhatsApp
   } else msg.status = 'delivered';
   S.messages.push(msg);
-  if (msg.status === 'failed') log(d, t, 'alert', `WhatsApp message to ${o.apt} failed: ${o.noPhone ? 'no WhatsApp number on file' : 'number not on WhatsApp'}. Added to To do`, o.id);
+  if (msg.status === 'failed') log(d, t, 'alert', `WhatsApp message to ${o.apt} failed: ${noWaWhy(o).toLowerCase()}. Added to To do`, o.id);
   return msg;
 }
 // Values for a message's text (the months go on one line).
@@ -541,58 +550,58 @@ export function sendBill(o: Owner, b: Bill, d: string) {
   const bal = balance(o), t = '11:00';
   if (bal <= 0) {
     pushMsg(o, d, t, { kind: 'bill', title: `Bill · ${periodLabel(b)}`, pdf: { kind: 'bill', id: b.id }, tpl: 'credit',
-      vars: { name: first(o.name), month: periodLabel(b), amount: rs(b.net), apt: o.apt, credit: rs(-bal) },
+      vars: { name: first(waName(o)), month: periodLabel(b), amount: rs(b.net), apt: o.apt, credit: rs(-bal) },
       text: `Hi ${first(o.name)}, your ${periodLabel(b)} maintenance of ${rs(b.net)} for Apt ${o.apt} was paid from your advance credit. Credit left: ${rs(-bal)}.` });
   } else {
     const bd = b.bd = duesBreakdown(o);
-    const vars = { name: first(o.name), apt: o.apt, month: periodLabel(b), amount: rs(b.net), ...bdVars(bd), total: rs(bal), due: fd(b.dueDate) };
+    const vars = { name: first(waName(o)), apt: o.apt, month: periodLabel(b), amount: rs(b.net), ...bdVars(bd), total: rs(bal), due: fd(b.dueDate) };
     pushMsg(o, d, t, { kind: 'bill', title: `Bill · ${periodLabel(b)}`, text: fill(S.templates.bill.text, vars), tpl: 'bill', vars, pdf: { kind: 'bill', id: b.id } });
   }
-  if (!o.invalidPhone) log(d, t, 'message', `Bill for ${periodLabel(b)} ready to send to ${o.apt} (Send on WhatsApp)`, o.id);
+  if (!noWa(o)) log(d, t, 'message', `Bill for ${periodLabel(b)} ready to send to ${o.apt} (Send on WhatsApp)`, o.id);
 }
 function sendNotice(o: Owner, b: Bill, d: string, newBill?: Bill) {
   const bal = balance(o), t = '11:00';
   const bd = (newBill || b).bd = duesBreakdown(o);
-  const vars = { name: first(o.name), apt: o.apt, ...bdVars(bd), total: rs(bal), month: periodLabel(b), final: fd(b.finalDate) };
+  const vars = { name: first(waName(o)), apt: o.apt, ...bdVars(bd), total: rs(bal), month: periodLabel(b), final: fd(b.finalDate) };
   let text = fill(S.templates.notice.text, vars);
   if (newBill) text += `\n\nThis total includes your new ${periodLabel(newBill)} bill.`;
   pushMsg(o, d, t, { kind: 'notice', title: 'Late payment warning', text, tpl: 'notice', vars, pdf: { kind: 'bill', id: (newBill || b).id } });
-  if (!o.invalidPhone) log(d, t, 'message', `Late payment warning ready to send to ${o.apt}: ${rs(bal)} unpaid since ${fd(b.dueDate)} (the accountant decides on the fine when sending it)`, o.id);
+  if (!noWa(o)) log(d, t, 'message', `Late payment warning ready to send to ${o.apt}: ${rs(bal)} unpaid since ${fd(b.dueDate)} (the accountant decides on the fine when sending it)`, o.id);
 }
 // A friendly reminder before the due date.
 function sendReminder(o: Owner, b: Bill, d: string) {
   const bal = balance(o), t = '11:00';
   if (bal <= 0) return;
   const bd = duesBreakdown(o);
-  const vars = { name: first(o.name), apt: o.apt, ...bdVars(bd), total: rs(bal), due: fd(b.dueDate) };
+  const vars = { name: first(waName(o)), apt: o.apt, ...bdVars(bd), total: rs(bal), due: fd(b.dueDate) };
   pushMsg(o, d, t, { kind: 'reminder', title: 'Reminder', text: fill(S.templates.reminder.text, vars), tpl: 'reminder', vars, pdf: { kind: 'statement', id: o.id } });
-  if (!o.invalidPhone) log(d, t, 'message', `Reminder ready to send to ${o.apt}: ${rs(bal)} due ${fd(b.dueDate)}`, o.id);
+  if (!noWa(o)) log(d, t, 'message', `Reminder ready to send to ${o.apt}: ${rs(bal)} due ${fd(b.dueDate)}`, o.id);
 }
 // Go-live: the statement of what a customer owes, and the final notice for old arrears left unpaid after it.
 function sendStatement(o: Owner, d: string) {
   const bal = balance(o), t = '11:00';
   if (bal <= 0) return;
   const bd = duesBreakdown(o), due = openingDue();
-  const vars = { name: first(o.name), apt: o.apt, ...bdVars(bd), total: rs(bal), due: fd(due) };
+  const vars = { name: first(waName(o)), apt: o.apt, ...bdVars(bd), total: rs(bal), due: fd(due) };
   pushMsg(o, d, t, { kind: 'bill', title: 'Statement · dues to date', text: fill(S.templates.reminder.text, vars), tpl: 'reminder', vars, pdf: { kind: 'statement', id: o.id } });
   log(d, t, 'bill', `Statement for ${o.apt}: ${rs(bal)} owed at go-live, due ${fd(due)}`, o.id);
-  if (!o.invalidPhone) log(d, t, 'message', `Statement ready to send to ${o.apt} (Send on WhatsApp)`, o.id);
+  if (!noWa(o)) log(d, t, 'message', `Statement ready to send to ${o.apt} (Send on WhatsApp)`, o.id);
 }
 function sendOpeningNotice(o: Owner, d: string) {
   const bal = balance(o), t = '11:00', final = addDays(openingDue(), R().flagDays);
   if (bal <= 0) return;
   const bd = duesBreakdown(o);
-  const vars = { name: first(o.name), apt: o.apt, ...bdVars(bd), total: rs(bal), month: 'earlier dues', final: fd(final) };
+  const vars = { name: first(waName(o)), apt: o.apt, ...bdVars(bd), total: rs(bal), month: 'earlier dues', final: fd(final) };
   pushMsg(o, d, t, { kind: 'notice', title: 'Late payment warning', text: fill(S.templates.notice.text, vars), tpl: 'notice', vars, pdf: { kind: 'statement', id: o.id } });
-  if (!o.invalidPhone) log(d, t, 'message', `Late payment warning ready to send to ${o.apt}: ${rs(bal)} of earlier dues unpaid since ${fd(openingDue())}`, o.id);
+  if (!noWa(o)) log(d, t, 'message', `Late payment warning ready to send to ${o.apt}: ${rs(bal)} of earlier dues unpaid since ${fd(openingDue())}`, o.id);
 }
 function sendOpeningReminder(o: Owner, d: string) {
   const bal = balance(o), t = '11:00';
   if (bal <= 0) return;
   const bd = duesBreakdown(o), due = openingDue();
-  const vars = { name: first(o.name), apt: o.apt, ...bdVars(bd), total: rs(bal), due: fd(due) };
+  const vars = { name: first(waName(o)), apt: o.apt, ...bdVars(bd), total: rs(bal), due: fd(due) };
   pushMsg(o, d, t, { kind: 'reminder', title: 'Reminder', text: fill(S.templates.reminder.text, vars), tpl: 'reminder', vars, pdf: { kind: 'statement', id: o.id } });
-  if (!o.invalidPhone) log(d, t, 'message', `Reminder ready to send to ${o.apt}: ${rs(bal)} due ${fd(due)}`, o.id);
+  if (!noWa(o)) log(d, t, 'message', `Reminder ready to send to ${o.apt}: ${rs(bal)} due ${fd(due)}`, o.id);
 }
 function flag(o: Owner, d: string) {
   o.flagged = true; o.flaggedOn = d;
@@ -802,7 +811,7 @@ export function recordPayment(o: Owner, amt: number, method: string, ref: string
 /** The customer's receipt for a payment, waiting in Receipts to send. */
 export function receiptMsg(o: Owner, p: Payment, d: string, t: string) {
   const bal = p.balAfter;
-  const vars = { name: first(o.name), paid: rs(p.amount), apt: o.apt, date: fd(p.d), balance: bal > 0 ? rs(bal) : bal < 0 ? `Rs 0 (credit ${rs(-bal)})` : 'Rs 0', period: p.periodFrom ? periodText(p.periodFrom, p.periodTo) : '' };
+  const vars = { name: first(waName(o)), paid: rs(p.amount), apt: o.apt, date: fd(p.d), balance: bal > 0 ? rs(bal) : bal < 0 ? `Rs 0 (credit ${rs(-bal)})` : 'Rs 0', period: p.periodFrom ? periodText(p.periodFrom, p.periodTo) : '' };
   pushMsg(o, d, t, { kind: 'receipt', title: 'Payment received', text: fill(S.templates.receipt.text, vars), tpl: 'receipt', vars, pdf: { kind: 'receipt', id: p.id } });
 }
 export function ownerProof(o: Owner, amt: number, d: string, t: string, media?: string | null, text?: string) {
@@ -910,7 +919,7 @@ export function sendDues(o: Owner, d: string, t: string) {
   const bal = balance(o);
   if (bal <= 0) return null;
   const bd = duesBreakdown(o);
-  const vars = { name: first(o.name), apt: o.apt, ...bdVars(bd), total: rs(bal) };
+  const vars = { name: first(waName(o)), apt: o.apt, ...bdVars(bd), total: rs(bal) };
   const m = pushMsg(o, d, t, { kind: 'link', title: 'Your dues', text: fill(S.templates.link.text, vars), tpl: 'link', vars, pdf: { kind: 'statement', id: o.id }, manual: true });
   log(d, t, 'message', `Dues of ${rs(bal)} ready to send to ${o.apt} by ${S.by}`, o.id);
   return m;
@@ -1064,7 +1073,7 @@ export function failedList() {
   const seen = new Set<string>(), out: Message[] = [];
   for (const m of [...S.messages].reverse()) {
     const o = ownerById(m.ownerId);
-    if (m.status === 'failed' && o && o.status === 'active' && (o.invalidPhone || (fixWaiting(m) && balance(o) > 0)) && !seen.has(o.id)) { seen.add(o.id); out.push(m); }
+    if (m.status === 'failed' && o && o.status === 'active' && (noWa(o) || (fixWaiting(m) && balance(o) > 0)) && !seen.has(o.id)) { seen.add(o.id); out.push(m); }
   }
   return out;
 }

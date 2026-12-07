@@ -7,7 +7,7 @@ import { intl } from './dispatch';
 import { requireStaff, requireRole, staffName } from './session';
 import { siteOrigin } from './doclink';
 import { mutate, load } from './ops';
-import { ownerById, balance, log, at, nid, FIX_WAIT, fixWaiting, addFine, removeFine } from './engine';
+import { ownerById, balance, log, at, nid, FIX_WAIT, fixWaiting, addFine, removeFine, noWa, noWaWhy, waName, waPhone, tenantOn } from './engine';
 import { nowPKT, fd, rs, waDigits } from './fmt';
 import { waTestNumber } from './whatsapp';
 import { compose, composeQueued, cantSend, pendingGroups, toDoKinds, type SendItem, type SendType, setDocBase, setPhotosOn, combineByPhone } from './manual-send';
@@ -28,7 +28,7 @@ export async function takeChatAction(input: { pid: string; ownerId: string; from
     const s = await load(input.pid, staff);
     const o = use(s, () => ownerById(input.ownerId));
     if (!o) return { ok: false, error: 'Customer not found.' };
-    const to = intl(o.phone || '');
+    const to = intl(waPhone(o) || '');
     if (!to) return { ok: false, error: `${o.apt} has no WhatsApp number.` };
     const r = await (await getStore()).waTake({ number: n.number, limit: n.limit, to, staffId: staff.id, staffName: staffName(staff), project: input.pid, ownerId: o.id });
     if (!r.ok) return { ok: false, from: n.number, used: r.used, limit: r.limit, nextFree: r.nextFree || null,
@@ -37,14 +37,14 @@ export async function takeChatAction(input: { pid: string; ownerId: string; from
   } catch (e) { console.error('wa_take', (e as Error).message); return { ok: false, error: 'Could not check the daily limit. Check the connection and try again.' }; }
 }
 
-const who = (o: Owner) => `Apt ${o.apt} · ${o.name} (${o.phone || 'no number'})`;
+const who = (o: Owner) => `Apt ${o.apt} · ${waName(o)}${tenantOn(o) ? ' (tenant)' : ''} (${waPhone(o) || 'no number'})`;
 const owes = (o: Owner) => { const b = balance(o); return b > 0 ? `; balance ${rs(b)}` : b < 0 ? `; credit ${rs(-b)}` : '; paid up'; };
 
 /** The confirmation row (whatsapp_log): who sent what to whom, when, and the owner's details at that moment. */
 function waRow(staff: Staff, o: Owner, it: SendItem, answer: WaLog['answer'], via: WaLog['via'], messageId: string | null, d: string, t: string): WaLog {
   const test = waTestNumber();
   return { id: 'W' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), project: o.project, ownerId: o.id, apt: o.apt, ownerName: o.name, block: o.block || '',
-    phone: o.phone || '', sentTo: test || intl(o.phone || ''), answer, via, messageId, kind: it.kind, title: it.title, text: it.text, amount: balance(o),
+    phone: waPhone(o) || '', sentTo: test || intl(waPhone(o) || ''), answer, via, messageId, kind: it.kind, title: it.title, text: it.text, amount: balance(o),
     staffId: staff.id, staffName: staffName(staff), staffRole: staff.role, d, t, at: new Date().toISOString(), test: !!test, fromNumber: it.from || null };
 }
 async function saveWa(row: WaLog | null) {
@@ -78,7 +78,7 @@ export async function prepareSendAction(input: { pid: string; type: SendType; id
       groups.sort((a, b) => rank(a.msg.kind) - rank(b.msg.kind) || dueOf(a.msg).localeCompare(dueOf(b.msg)));
       for (const g of groups) {
         const o = ownerById(g.msg.ownerId);
-        if (!o || o.invalidPhone) { left.push({ apt: o?.apt || g.msg.ownerId, why: o?.noPhone ? 'No WhatsApp number' : 'Number not on WhatsApp' }); continue; }
+        if (!o || noWa(o)) { left.push({ apt: o?.apt || g.msg.ownerId, why: o ? noWaWhy(o) : 'Customer not found' }); continue; }
         const it = composeQueued(g.msg, d, t);
         if (!it) {   // e.g. a bill for someone who has since paid
           for (const m of [g.msg, ...g.older]) { m.status = 'skipped'; m.error = 'Paid before it was sent, so not needed'; }
@@ -190,7 +190,7 @@ function resendItem(o: Owner, d: string, t: string, replacesOf: (o: Owner) => st
   if (balance(o) <= 0) return null;
   const it = compose(o, 'link', d, t, {});
   if (!it) return null;
-  return { item: { ...it, key: `link:${o.id}`, fromMsg: null, replaces: replacesOf(o) }, to: waTestNumber() || intl(o.phone) };
+  return { item: { ...it, key: `link:${o.id}`, fromMsg: null, replaces: replacesOf(o) }, to: waTestNumber() || intl(waPhone(o)) };
 }
 
 /** Save the owner's fixed or new WhatsApp number. The message stays in To do and its WhatsApp chat is ready to open;
@@ -224,7 +224,7 @@ export async function resendFixedAction(input: { pid: string; oid: string }): Pr
   try {
     const ready = await mutate(input.pid, staff, s => {
       const o = ownerById(input.oid);
-      if (!o || o.status !== 'active' || o.invalidPhone) throw new Error('Add the WhatsApp number first');
+      if (!o || o.status !== 'active' || noWa(o)) throw new Error('Add the WhatsApp number first');
       return resendItem(o, s.today, at(15), x => pendingDues(s, x));
     });
     if (!ready) return { ok: true, toast: 'Nothing is owed now, so there is nothing to send.' };
