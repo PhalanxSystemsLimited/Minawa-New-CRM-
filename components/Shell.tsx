@@ -14,7 +14,7 @@ export function Sidebar({ projects, admin, role, approvals = 0, me }: { projects
   const [open, setOpen] = useState(true);
   return (
     <aside className="side" id="side" aria-label="Main menu">
-      <div className="side-brand"><span className="side-logo"><img src="/assets/minawa-mark.png" alt="" /></span><div><div className="sb1">Minawa Group</div><div className="sb2">ERP · Phase 1</div></div></div>
+      <div className="side-brand"><span className="side-logo"><img src="/assets/minawa-mark.png" alt="" /></span><div><div className="sb1">Minawa Construction</div><div className="sb2">ERP · Phase 1</div></div></div>
       <nav className="side-nav" id="nav" aria-label="Sections">
         <div className="side-h">Main</div>
         <Go href="/" className="side-i" current={home}><Ic n="dash" /><span className="side-l">Dashboard</span></Go>
@@ -67,7 +67,7 @@ export function Topbar({ todo, firstTodo, bell, roleLabel, initials, name, defau
       <ThemeSwitch />
       <QuickActions projects={projects} pid={path.startsWith('/p/') ? path.split('/')[2] : null} role={roleLabel} />
       <Go href={bell?.href || (firstTodo ? `/p/${firstTodo}/todo` : `/p/${pid}/todo`)} className={'icon-btn bell-btn' + (todo ? ' has' : '')} title={bell?.label || 'To do'} ariaLabel={`${bell?.label || 'To do'}${todo ? `, ${todo} waiting` : ''}`}><Bell />{todo ? <span className="dot-n" key={todo}>{todo}</span> : null}</Go>
-      <details className="more me-menu"><summary className="me"><span className="me-av">{initials}</span><div className="me-t"><div className="me-n">{roleLabel}</div><div className="me-r">Minawa Group</div></div></summary>
+      <details className="more me-menu"><summary className="me"><span className="me-av">{initials}</span><div className="me-t"><div className="me-n">{roleLabel}</div><div className="me-r">Minawa Construction</div></div></summary>
         <div className="menu menu-r"><div className="menu-who"><b>{name}</b><span>{roleLabel}</span></div><SoundToggle /><FastToggle /><form action={signOut}><button type="submit">Sign out</button></form></div>
       </details>
     </div>

@@ -12,7 +12,7 @@ export const PROJECTS: Project[] = [
   { id: 'wg', name: 'Wakefield Gardens', place: 'Khanpur', kind: 'Garden homes', live: false, goLive: null, bank: '' }
 ];
 
-export const SAMPLE_BANK = 'Minawa Group – Maintenance · Sample Bank Ltd · IBAN PK00 SMPL 0000 0012 3456 7890';
+export const SAMPLE_BANK = 'Minawa Construction – Maintenance · Sample Bank Ltd · IBAN PK00 SMPL 0000 0012 3456 7890';
 
 // Message texts the CRM records for each kind of message (the history shows them). `metaName` is left over from
 // the WhatsApp Business API, which isn't used: messages are sent by hand.
@@ -23,17 +23,17 @@ export const TEMPLATES: Record<string, Template> = {
   notice: { key: 'notice', label: 'Disconnection notice', status: 'approved', pending: null, submittedOn: null, metaName: 'minawa_final_notice',
     text: 'Dear {{name}}, final notice for Apt {{apt}}.\n\nYour dues: {{breakdown}}\nDues: {{dues}}\nFine: {{fee}}\nTotal overdue: {{total}}\n\nPlease pay by {{final}}, or your utilities will be disconnected.' },
   reminder: { key: 'reminder', label: 'Reminder before the due date', status: 'approved', pending: null, submittedOn: null, metaName: 'minawa_reminder',
-    text: 'Hi {{name}}, a reminder from Minawa Group: your maintenance for Apt {{apt}} is due on {{due}}.\n\nYour dues: {{breakdown}}\nTotal to pay: {{total}}\n\nPlease pay in cash to your building manager and take a receipt, or by bank transfer to Minawa’s account shown on your bill voucher. Please ignore this if you have already paid.' },
+    text: 'Hi {{name}}, a reminder from Minawa Construction: your maintenance for Apt {{apt}} is due on {{due}}.\n\nYour dues: {{breakdown}}\nTotal to pay: {{total}}\n\nPlease pay in cash to your building manager and take a receipt, or by bank transfer to Minawa’s account shown on your bill voucher. Please ignore this if you have already paid.' },
   link: { key: 'link', label: 'Your dues', status: 'approved', pending: null, submittedOn: null, metaName: 'minawa_payment_link',
-    text: 'Hi {{name}}, this is Minawa Group with your dues for Apt {{apt}}.\n\nYour dues: {{breakdown}}\nDues: {{dues}}\nFine: {{fee}}\nTotal to pay: {{total}}\n\nPlease pay in cash to your building manager and take a receipt, or by bank transfer to Minawa’s account shown on your bill voucher.' },
+    text: 'Hi {{name}}, this is Minawa Construction with your dues for Apt {{apt}}.\n\nYour dues: {{breakdown}}\nDues: {{dues}}\nFine: {{fee}}\nTotal to pay: {{total}}\n\nPlease pay in cash to your building manager and take a receipt, or by bank transfer to Minawa’s account shown on your bill voucher.' },
   receipt: { key: 'receipt', label: 'Receipt', status: 'approved', pending: null, submittedOn: null, metaName: 'minawa_receipt',
     text: 'Payment received: {{paid}} for Apt {{apt}} on {{date}}. Remaining balance: {{balance}}. Thank you. Your receipt is attached.' },
   credit: { key: 'credit', label: 'Bill paid from credit', status: 'approved', pending: null, submittedOn: null, metaName: 'minawa_bill_credit',
     text: 'Hi {{name}}, your {{month}} maintenance of {{amount}} for Apt {{apt}} was paid from your advance credit. Credit left: {{credit}}. Thank you.' },
   alert: { key: 'alert', label: 'Maintenance notice', status: 'approved', pending: null, submittedOn: null, metaName: 'minawa_maintenance_notice',
-    text: 'Maintenance notice from Minawa Group, {{project}}:\n\n{{title}}\n{{text}}\n\nFor help, reply to this message.' },
+    text: 'Maintenance notice from Minawa Construction, {{project}}:\n\n{{title}}\n{{text}}\n\nFor help, reply to this message.' },
   announce: { key: 'announce', label: 'Announcement', status: 'approved', pending: null, submittedOn: null, metaName: 'minawa_announcement',
-    text: 'Dear resident, a message from Minawa Group:\n\n{{text}}\n\nThank you,\nMinawa Group' }
+    text: 'Dear resident, a message from Minawa Construction:\n\n{{text}}\n\nThank you,\nMinawa Construction' }
 };
 export const TEMPLATE_VARS: Record<string, string> = {
   bill: '{{name}} {{apt}} {{month}} {{amount}} {{breakdown}} {{dues}} {{fee}} {{total}} {{due}}',

@@ -3,9 +3,9 @@ import type { MetadataRoute } from 'next';
 // "Add to Home Screen" on phones: the CRM opens full screen with the Minawa icon, like an app.
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'Minawa Group CRM',
+    name: 'Minawa Construction CRM',
     short_name: 'Minawa CRM',
-    description: 'Maintenance dues, WhatsApp bills and payments for Minawa Group',
+    description: 'Maintenance dues, WhatsApp bills and payments for Minawa Construction',
     start_url: '/',
     scope: '/',
     display: 'standalone',

@@ -820,7 +820,7 @@ export function receiptMsg(o: Owner, p: Payment, d: string, t: string) {
   pushMsg(o, d, t, { kind: 'receipt', title: 'Payment received', text: fill(S.templates.receipt.text, vars), tpl: 'receipt', vars, pdf: { kind: 'receipt', id: p.id } });
 }
 export function ownerProof(o: Owner, amt: number, d: string, t: string, media?: string | null, text?: string) {
-  const m = pushMsg(o, d, t, { from: 'owner', kind: 'reply', title: 'Owner reply', shot: true, text: text || `Paid ${rs(amt)} by bank transfer to Minawa Group's account. Screenshot attached.` });
+  const m = pushMsg(o, d, t, { from: 'owner', kind: 'reply', title: 'Owner reply', shot: true, text: text || `Paid ${rs(amt)} by bank transfer to Minawa Construction's account. Screenshot attached.` });
   const pr: Proof = { id: 'PR' + nid('pr'), ownerId: o.id, project: S.project, d, t, amount: amt, status: 'pending', msgId: m.id, doneOn: null, media: media || null };
   S.proofs.push(pr);
   log(d, t, 'message', `Screenshot from ${o.apt} received on WhatsApp and added to To do (${rs(amt)})`, o.id);
@@ -1101,7 +1101,7 @@ export function duesBreakdown(o: Owner): Breakdown {
 }
 export function breakdownNote(o: Owner, bd: Breakdown) {
   return [`Apt ${o.apt} ${S.proj.name} - ${o.name}`, `${bd.rows.map(r => `${r.short} ${rs(r.amount)}`).join(' + ')} = Dues ${rs(bd.dues)}`,
-    bd.fee ? `Fine ${feePct()}% ${rs(bd.fee)}` : null, `Total ${rs(bd.total)}`, 'Minawa Group maintenance'].filter(Boolean).join(' | ');
+    bd.fee ? `Fine ${feePct()}% ${rs(bd.fee)}` : null, `Total ${rs(bd.total)}`, 'Minawa Construction maintenance'].filter(Boolean).join(' | ');
 }
 /** The office's 2026 sheets (before the CRM): what was owed for the year (arrears + charges), what was received, and
  *  what has been paid in the CRM since each sheet's date. */

@@ -60,7 +60,7 @@ export default async function CrmLayout({ children }: { children: React.ReactNod
           <div className="layout wrap">
             <main id="main">{children}</main>
           </div>
-          <p className="foot-note wrap">Minawa Group ERP · Phase 1 maintenance dues · Built by Phalanx Systems</p>
+          <p className="foot-note wrap">Minawa Construction ERP · Phase 1 maintenance dues · Built by Phalanx Systems</p>
         </div>
       </div>
       <Suspense><MobileBar projects={nav} defaultPid={defaultPid} manager={staff.role === 'accountant'} /></Suspense>

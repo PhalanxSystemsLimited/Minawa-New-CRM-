@@ -45,7 +45,7 @@ const styles = () => withFonts({
   // letterhead
   dh: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: LINE },
   brandRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  mark: { width: 38, height: 38 },
+  mark: { width: 40, height: 40, borderRadius: 6 },
   brand: { fontFamily: 'Space Grotesk', fontWeight: 700, fontSize: 15, color: INK, letterSpacing: 1.6 },
   brandSub: { color: MUTED, fontSize: 8, marginTop: 2, letterSpacing: 0.3 },
   docType: { fontSize: 7.5, fontWeight: 700, color: ACCENT, letterSpacing: 1.6, textTransform: 'uppercase', textAlign: 'right' },

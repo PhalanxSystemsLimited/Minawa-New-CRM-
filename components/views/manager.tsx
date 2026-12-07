@@ -35,7 +35,7 @@ export async function ManagerShell({ staff, signOut, children }: { staff: Staff;
     <div className="mgr-app">
       <header className="mgr-top">
         <Go href="/" className="mgr-logo" ariaLabel="Home"><img src="/assets/minawa-mark.png" alt="" /></Go>
-        <div className="mgr-who"><b>{where}</b><small>Minawa Group · Maintenance</small></div>
+        <div className="mgr-who"><b>{where}</b><small>Minawa Construction · Maintenance</small></div>
         <div className="mgr-thm"><ThemeSwitch /></div>
         <ManagerBell n={waiting} />
         <div className="mgr-me"><span className="mgr-av" aria-hidden="true">{ini}</span><span className="mgr-me-t"><b>{staff.name}</b><small>{roleName(staff)}</small></span></div>

@@ -15,8 +15,8 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
       <main className="signin-main">
         <div className="signin-card">
           <header className="signin-head">
-            <span className="signin-mark"><img src="/assets/minawa-mark.png" alt="Minawa Group" /></span>
-            <p className="signin-eyebrow">Minawa Group ERP</p>
+            <span className="signin-mark"><img src="/assets/minawa-mark.png" alt="Minawa Construction" /></span>
+            <p className="signin-eyebrow">Minawa Construction ERP</p>
             <h1 className="signin-title">Sign in</h1>
             <p className="signin-sub">Maintenance dues, WhatsApp bills and payments.</p>
           </header>
@@ -32,7 +32,7 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
         </div>
         <footer className="signin-foot">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M16.5 10.5V6.75a4.5 4.5 0 1 0-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 0 0 2.25-2.25v-6.75a2.25 2.25 0 0 0-2.25-2.25H6.75a2.25 2.25 0 0 0-2.25 2.25v6.75a2.25 2.25 0 0 0 2.25 2.25z" strokeLinecap="round" strokeLinejoin="round" /></svg>
-          <span>Minawa Group ERP Portal • Secure 256-bit Encrypted</span>
+          <span>Minawa Construction ERP Portal • Secure 256-bit Encrypted</span>
         </footer>
       </main>
     </div>

@@ -90,7 +90,7 @@ export function niceName(n: string) {
 const RULE = '──────────────';
 const lines = (...xs: (string | null | false | undefined)[]) => xs.filter(x => x !== null && x !== false && x !== undefined).join('\n');
 function head(o: Owner, subtitle: string, intro: string, greet = true) {
-  return lines(`*Minawa Group · Maintenance*`, `_${subtitle}_`, greet ? '' : null, greet ? `Dear ${niceName(o.name)},` : null, intro || null);
+  return lines(`*Minawa Construction · Maintenance*`, `_${subtitle}_`, greet ? '' : null, greet ? `Dear ${niceName(o.name)},` : null, intro || null);
 }
 function details(o: Owner) {
   const S = cur();
@@ -109,7 +109,7 @@ function payBlock() {
     b ? `• Or by bank transfer to *${b.title}*, ${b.bank}, A/C *${b.account}*. Please send the transaction ID to your building manager.` : null,
     b ? '• Only to this account: please do not pay into anyone\'s personal account.' : null);
 }
-const foot = () => lines('', 'For any questions, just reply to this message.', '', 'Thank you,', '*Minawa Group*', '_Maintenance Department_');
+const foot = () => lines('', 'For any questions, just reply to this message.', '', 'Thank you,', '*Minawa Construction*', '_Maintenance Department_');
 /** Bills and late warnings (20 Nov 2026) ask for a reply: a reply shows the message arrived, and WhatsApp doesn't count
  *  messages that get a reply against its limit on messages to people who don't answer. */
 const replyFoot = () => lines('', '🙏 *Please reply OK* once you have seen this message, so we know it reached you.', foot());
@@ -252,7 +252,7 @@ export function combineItems(parts: SendItem[]): SendItem {
       }),
       `*Due for ${o.apt}: ${rs(Math.max(0, balance(o)))}*`);
   });
-  const text = lines(`*Minawa Group · Maintenance*`, `_📋 Your ${owners.length} apartments on this number_`, '', `Dear ${names.join(' / ')},`,
+  const text = lines(`*Minawa Construction · Maintenance*`, `_📋 Your ${owners.length} apartments on this number_`, '', `Dear ${names.join(' / ')},`,
     `Here are the bills and reminders for your apartments in ${S.proj.name}. Each bill (PDF) has its own link below.`, ...blocks, RULE,
     `*Total to pay for all ${owners.length}: ${rs(total)}*`, payBlock(), replyFoot());
   const first = parts[0], urgent = parts.find(p => p.kind === 'bill') || first;

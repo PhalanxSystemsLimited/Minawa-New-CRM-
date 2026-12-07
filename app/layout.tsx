@@ -13,7 +13,7 @@ import '../styles/minawa-zoom.css';
 import '../styles/minawa-fast.css';
 import { Toasts, Behaviour } from '@/components/client';
 
-export const metadata: Metadata = { title: 'Minawa Group ERP · Maintenance', description: 'Maintenance dues, WhatsApp bills and payments for Minawa Group', icons: { icon: '/assets/minawa-mark.png', apple: '/icons/apple-touch-icon.png' },
+export const metadata: Metadata = { title: 'Minawa Construction ERP · Maintenance', description: 'Maintenance dues, WhatsApp bills and payments for Minawa Construction', icons: { icon: '/assets/minawa-mark.png', apple: '/icons/apple-touch-icon.png' },
   appleWebApp: { capable: true, title: 'Minawa CRM', statusBarStyle: 'default' } };
 export const viewport: Viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover', themeColor: '#F6F5F1' };
 

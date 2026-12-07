@@ -83,7 +83,7 @@ export default async function Settings({ params, searchParams }: { params: Promi
           {ad ? <p className="cell-sub" style={{ margin: '10px 0 0' }}>Keys are set on the server. See <Go href="/admin" className="link-btn">Staff &amp; connections</Go> for what each one does.</p> : null}</div>
         {(() => { const b = bankOf(S.proj.bank); return <div className="card" id="bank"><h3>Bank account for transfers <small>printed on vouchers and in WhatsApp messages</small></h3>
           {ad ? <form action={projectBankAction} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>{hid}
-            <div className="form-row"><label htmlFor="bk-t">Account title</label><input id="bk-t" name="title" defaultValue={b?.title || ''} placeholder="Minawa Group (Pvt) Ltd – Maintenance" /></div>
+            <div className="form-row"><label htmlFor="bk-t">Account title</label><input id="bk-t" name="title" defaultValue={b?.title || ''} placeholder="Minawa Construction (Pvt) Ltd – Maintenance" /></div>
             <div className="grid2" style={{ gap: 10 }}>
               <div className="form-row"><label htmlFor="bk-b">Bank name</label><input id="bk-b" name="bank" defaultValue={b?.bank || ''} placeholder="e.g. Meezan Bank, Bhurban branch" /></div>
               <div className="form-row"><label htmlFor="bk-a">Account number or IBAN</label><input id="bk-a" name="account" defaultValue={b?.account || ''} placeholder="PK00 XXXX 0000 0000 0000 0000" /></div>

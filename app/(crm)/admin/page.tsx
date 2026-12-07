@@ -53,7 +53,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<Re
   const noNumber = staff.filter(x => x.active && !x.leftOn && x.role === 'accountant' && !(x.waNumbers || []).some(n => n.active));
   const row = (name: string, ok: boolean, what: string, tag?: string) => <div className="li"><div className="t"><div className="a">{name}</div><div className="b">{what}</div></div>{ok ? <span className={`tag ${tag === 'warn' ? 'warn' : 'good'}`}>{tag && tag !== 'warn' ? tag : 'On'}</span> : <span className="tag bad">Not set up</span>}</div>;
   return <>
-    <div className="proj-head"><PageIc n="users" tone="blue" /><div><div className="eyebrow-b">Minawa Group</div><div className="proj-title">Staff &amp; connections</div></div><div className="crumb-path">Dashboard<span>/</span>Staff &amp; connections</div></div>
+    <div className="proj-head"><PageIc n="users" tone="blue" /><div><div className="eyebrow-b">Minawa Construction</div><div className="proj-title">Staff &amp; connections</div></div><div className="crumb-path">Dashboard<span>/</span>Staff &amp; connections</div></div>
     <div className="card"><div className="card-row"><div className="ptabs" role="tablist"><Go href="/admin" current={!showPast ? 'true' : 'false'} replace>Staff <span className="tab-new">{sorted.length}</span></Go><Go href="/admin?v=past" current={showPast ? 'true' : 'false'} replace>Past employees <span className="tab-new">{pastStaff.length}</span></Go></div><div className="emp-acts"><Go href="/admin?add=1" className="btn primary sm">+ Add someone</Go><Go href="/admin?m=delete" className="btn sm danger"><Ic n="x" s={14} /> Delete employee</Go></div></div>
       {!showPast ? <>
       {noAcc.length ? <div className="callout warn" style={{ marginBottom: 12 }}><div><b>{noAcc.map(x => x.name).join(', ')}</b> {noAcc.length === 1 ? 'doesn\'t' : 'don\'t'} report to an accountant yet, so no accountant is looking after {noAcc.length === 1 ? 'his' : 'their'} payments by name. Tick one or more with Edit › Reports to.</div></div> : null}
@@ -163,7 +163,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<Re
         {row('Daily run', true, 'Runs by itself once a day, as soon as anyone has the CRM open: bills on each customer’s billing date, reminders on the 3rd and 7th, the fine and final notice after the due date. What it makes waits in To do, to be sent by hand.', 'Automatic')}
       </div></div>
       <div className="card"><h3>Before go-live <small>from Minawa&apos;s checklist</small></h3><ul className="rules">
-        <li>A WhatsApp number Minawa owns for sending by hand, signed in on WhatsApp Web, shown as &quot;Minawa Group&quot;.</li>
+        <li>A WhatsApp number Minawa owns for sending by hand, signed in on WhatsApp Web, shown as &quot;Minawa Construction&quot;.</li>
         <li>Owners&apos; WhatsApp numbers and possession dates, imported in each project&apos;s Apartments › Import.</li>
         <li>Remove WHATSAPP_TEST_NUMBER, so chats open with the owners.</li>
       </ul></div>

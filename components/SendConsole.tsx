@@ -35,7 +35,7 @@ export function SendConsole({ pid, rows, blocks, types, start, ids, go, notice, 
   const [scope, setScope] = useState<Scope>(ids.length ? 'pick' : 'all');
   const [picked, setPicked] = useState<Set<string>>(() => new Set(ids));
   const [q, setQ] = useState(''), [showOut, setShowOut] = useState(false);
-  const [title, setTitle] = useState('Message from Minawa Group'), [text, setText] = useState(''), [pay, setPay] = useState(false);
+  const [title, setTitle] = useState('Message from Minawa Construction'), [text, setText] = useState(''), [pay, setPay] = useState(false);
   const [step, setStep] = useState<'pick' | 'run' | 'done'>('pick'), [busy, setBusy] = useState(false), [err, setErr] = useState('');
   const [items, setItems] = useState<SendItem[]>([]), [left, setLeft] = useState<{ apt: string; why: string }[]>([]), [test, setTest] = useState<string | null>(null);
   const [i, setI] = useState(0), [opened, setOpened] = useState(false), [edits, setEdits] = useState<Record<string, string>>({}), [done, setDone] = useState<Record<string, Done>>({});
