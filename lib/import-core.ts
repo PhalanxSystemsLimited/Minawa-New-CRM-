@@ -2,7 +2,7 @@
 import type { Owner, Rate, Staff, Project } from './types';
 import type { Store } from './store';
 import { staffName } from './session';
-import { load } from './ops';
+import { loadFresh } from './ops';
 import { use, nid, log, runDaily, setTarget, quietly, at, billDateOf, rateFor } from './engine';
 import { addDays, fd, rs, todayPKT } from './fmt';
 import { blankOwner } from './seed';
@@ -15,7 +15,7 @@ export async function importOwners(store: Store, proj: Project, staff: Staff, ro
   const goLive = (opts.goLive || today).slice(0, 7) + '-01', bank = (opts.bank || '').trim(), source = opts.source || 'owner list', rates = opts.rates;
   return store.withLock(async () => {
     if (first) { proj.live = true; proj.goLive = goLive; if (bank) proj.bank = bank; await store.saveProject(proj); }
-    const s = await load(pid, staff);
+    const s = await loadFresh(pid, staff);
     let added = 0, updated = 0;
     use(s, () => {
       if (first) {

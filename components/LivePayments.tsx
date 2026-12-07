@@ -23,8 +23,8 @@ const EVERY = 5000, HIDDEN_EVERY = 30000, SHOW_MS = 9000, OUT_MS = 380, MAX_SHOW
 type Toast = Note & { key: number; born: number; out?: number };
 
 /** revOnly: refresh only when the data's revision changes (the building manager's screen has no payment counters);
- *  more: where "+N more" points. */
-export function LivePayments({ counts, me, revOnly, more: moreHref = '/tasks' }: { counts: Record<string, number>; me: string; revOnly?: boolean; more?: string }) {
+ *  more: where "+N more" points. every: how often to ask, in ms (7 Dec 2026: 15 s for the office, 5 s for managers). */
+export function LivePayments({ counts, me, revOnly, more: moreHref = '/tasks', every = EVERY }: { counts: Record<string, number>; me: string; revOnly?: boolean; more?: string; every?: number }) {
   const router = useRouter(), last = useRef(counts), rev = useRef<number | null>(null), pending = useRef(false);
   const held = useRef<Note[]>([]), hover = useRef(false);
   const [toasts, setToasts] = useState<Toast[]>([]), [more, setMore] = useState(0), [ask, setAsk] = useState(false);
@@ -101,12 +101,12 @@ export function LivePayments({ counts, me, revOnly, more: moreHref = '/tasks' }:
       } catch { /* offline: try again next time */ }
       busy = false;
     };
-    const t = setInterval(() => tick(), EVERY), first = setTimeout(() => tick(true), 1200);
+    const t = setInterval(() => tick(), every), first = setTimeout(() => tick(true), 1200);
     const vis = () => { if (document.visibilityState === 'visible') { unseen = 0; document.title = baseTitle; const h = held.current.splice(0); if (h.length) show(h); if (pending.current && !typing()) refresh(); tick(true); } };
     const blur = () => { if (pending.current) setTimeout(() => { if (pending.current && !typing()) refresh(); }, 300); };
     document.addEventListener('visibilitychange', vis); window.addEventListener('focus', vis); document.addEventListener('focusout', blur);
     return () => { window.removeEventListener('minawa:testsound', test); window.removeEventListener('pointerdown', unlock); window.removeEventListener('keydown', unlock); try { void ctx?.close(); } catch { /* closed */ } clearInterval(t); clearTimeout(first); document.removeEventListener('visibilitychange', vis); window.removeEventListener('focus', vis); document.removeEventListener('focusout', blur); };
-  }, [router, me, revOnly]);
+  }, [router, me, revOnly, every]);
   // Each popup slides out by itself after SHOW_MS (not while the mouse is over the stack), or when closed.
   useEffect(() => {
     if (!toasts.length) { setMore(0); setAsk(false); return; }

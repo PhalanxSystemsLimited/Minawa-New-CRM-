@@ -1,4 +1,5 @@
 // Loading a project for a screen, and changing it safely (lock, load, change, save, send).
+import { cache } from 'react';
 import type { State, Staff, Project, LogEntry } from './types';
 import { getStore } from './store';
 import { use, runDaily, setTarget, log, at } from './engine';
@@ -6,14 +7,36 @@ import { dispatch } from './dispatch';
 import { todayPKT, addDays, nowPKT, rs, hour12 } from './fmt';
 import { staffName, canOpen } from './session';
 
+// 7 Dec 2026 (speed): while one screen is being drawn, each building is read from the database once and shared by the
+// sidebar, the page and anything else on it (before, the sidebar and the page each read it). React's cache() keeps these
+// for the one screen only; changes (mutate, the daily run, imports) always read afresh with loadFresh().
+const shownLoads = cache(() => new Map<string, Promise<State>>());
+const shownProjects = cache(() => ({ list: null as Promise<Project[]> | null }));
+
 /** The projects (buildings) a person may see: all of them, or a Building manager's assigned ones. */
-export async function projects(staff?: Staff | null): Promise<Project[]> { return (await (await getStore()).listProjects()).filter(p => canOpen(staff, p.id)); }
+export async function projects(staff?: Staff | null): Promise<Project[]> {
+  const c = shownProjects();
+  if (!c.list) { c.list = getStore().then(st => st.listProjects()); c.list.catch(() => { c.list = null; }); }
+  return (await c.list).filter(p => canOpen(staff, p.id));
+}
 export async function liveProjects(staff?: Staff | null) { return (await projects(staff)).filter(p => p.live); }
 
+/** A building's data for showing on a screen (read once per screen; see above). Don't change it: use mutate(). */
 export async function load(pid: string, staff?: Staff | null): Promise<State> {
   if (!canOpen(staff, pid)) throw new Error('This building isn\'t assigned to you.');
+  const m = shownLoads(), k = `${pid}|${staff?.id || ''}`;
+  let p = m.get(k);
+  if (!p) { p = loadFresh(pid, staff, false); m.set(k, p); p.catch(() => m.delete(k)); }
+  return p;
+}
+/** Forget what this screen has read of a building, after it was changed. */
+function forget(pid: string) { const m = shownLoads(); for (const k of [...m.keys()]) if (k.startsWith(pid + '|')) m.delete(k); }
+
+/** A building's data straight from the database, for changing it. */
+export async function loadFresh(pid: string, staff?: Staff | null, fresh = true): Promise<State> {
+  if (!canOpen(staff, pid)) throw new Error('This building isn\'t assigned to you.');
   const store = await getStore();
-  const s = await store.loadState(pid, { today: todayPKT(), by: staff ? staffName(staff) : 'System', role: staff?.role || 'admin' });
+  const s = await store.loadState(pid, { today: todayPKT(), by: staff ? staffName(staff) : 'System', role: staff?.role || 'admin', fresh });
   s.staffId = staff?.id || null; s.staffName = staff ? staffName(staff) : null;
   return s;
 }
@@ -33,7 +56,7 @@ export async function mutate<T>(pid: string, staff: Staff | null, fn: (s: State)
   if (staff?.role === 'manager' && !opts.manager) throw new Error('Building managers only enter payments and send the receipt. Ask your accountant.');
   const store = await getStore();
   return store.withLock(async () => {
-    const s = await load(pid, staff), before = s.log.length;
+    const s = await loadFresh(pid, staff), before = s.log.length;
     const out = use(s, () => fn(s));
     if (staff && opts.what && s.log.length === before) {
       const what = opts.what;
@@ -42,6 +65,7 @@ export async function mutate<T>(pid: string, staff: Staff | null, fn: (s: State)
     s.staffId = null;   // what the dispatcher logs next (sending) is the system's
     await store.saveState(s);
     if (opts.send !== false) { await dispatch(s); await store.saveState(s); }
+    forget(pid);
     return out;
   });
 }
@@ -59,7 +83,7 @@ export async function runDailyAll(staff?: Staff | null) {
   const store = await getStore(), today = todayPKT(), out: Record<string, unknown> = {};
   for (const p of await liveProjects()) {
     out[p.id] = await store.withLock(async () => {
-      const s = await load(p.id, staff);
+      const s = await loadFresh(p.id, staff);
       s.staffId = null;   // reminders, fines and flags are the system's, even when an admin starts the run
       const last = s.settings.lastRun || addDays(today, -1), upto = runUpTo(s, today);
       const days: string[] = [];
@@ -72,6 +96,7 @@ export async function runDailyAll(staff?: Staff | null) {
       await store.saveState(s);
       const sent = await dispatch(s);
       await store.saveState(s);
+      forget(p.id);
       return { days, counts, sent };
     });
   }

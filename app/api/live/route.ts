@@ -20,11 +20,12 @@ export async function GET(req: Request) {
   if (!staff) return NextResponse.json({ error: 'signed out' }, { status: 401 });
   const ran = await autoDaily();
   const store = await getStore(), jar = await cookies(), today = todayPKT(), counts: Record<string, number> = {};
-  for (const p of await liveProjects()) {
+  // 7 Dec 2026: the buildings are counted together, not one after another.
+  const [, rev] = await Promise.all([Promise.all((await liveProjects()).map(async p => {
     const since = jar.get(paySeenCookie(staff.id, p.id))?.value || addDays(today, -NEW_DAYS) + 'T00:00';
     counts[p.id] = (await store.paymentsSince(p.id, since.slice(0, 10))).filter(r => payKey(r) > since).length;
-  }
-  const rev = await store.revision(), had = Number(new URL(req.url).searchParams.get('rev') || -1);
+  })), store.revision()]);
+  const had = Number(new URL(req.url).searchParams.get('rev') || -1);
   // Notifications only when something changed since this screen last asked (they need every project loaded).
   let notes: Note[] | undefined;
   if (had !== rev) { try { notes = notesFor(staff, await Promise.all((await projects(staff)).map(p => load(p.id, staff)))); /* set-up buildings too (go-live requests) */ } catch (e) { console.error('notes', (e as Error).message); } }

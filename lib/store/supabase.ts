@@ -23,16 +23,24 @@ export class SupabaseStore implements Store {
   constructor() {
     this.db = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, { auth: { persistSession: false, autoRefreshToken: false } });
   }
+  /** Every row of a table (or a project's rows). Supabase hands out at most 1,000 rows at a time. 7 Dec 2026: the pages
+   *  come in key order (so none is skipped or repeated) and, for a big table, all at once instead of one after another. */
   private async all(table: string, filter?: [string, string]) {
-    const out: Record<string, unknown>[] = [];
-    for (let from = 0; ; from += 1000) {
-      let q = this.db.from(table).select('*').range(from, from + 999);
-      if (filter) q = q.eq(filter[0], filter[1]);
-      const { data, error } = await q;
-      if (error) throw new Error(`${table}: ${error.message}`);
-      out.push(...(data || []));
-      if (!data || data.length < 1000) break;
+    const key = (KEY as Record<string, string>)[table], col = key ? toCol(key) : null;
+    const page = (from: number) => { let q = this.db.from(table).select('*').range(from, from + 999); if (filter) q = q.eq(filter[0], filter[1]); if (col) q = q.order(col); return q; };
+    const got = async (from: number) => { const { data, error } = await page(from); if (error) throw new Error(`${table}: ${error.message}`); return data || []; };
+    const out: Record<string, unknown>[] = await got(0);
+    if (out.length < 1000) return out;
+    let from = 1000;
+    if (col) {   // count the rest, then fetch those pages together
+      let q = this.db.from(table).select('*', { count: 'exact', head: true }); if (filter) q = q.eq(filter[0], filter[1]);
+      const { count, error } = await q; if (error) throw new Error(`${table}: ${error.message}`);
+      const starts: number[] = []; for (let f = 1000; f < (count || 0); f += 1000) starts.push(f);
+      for (const rows of await Promise.all(starts.map(got))) out.push(...rows);
+      from = 1000 + starts.length * 1000;
+      if (out.length < from) return out;   // the last page wasn't full: that's everything
     }
+    for (; ; from += 1000) { const rows = await got(from); out.push(...rows); if (rows.length < 1000) break; }   // rows added meanwhile (or no key to order by)
     return out;
   }
   private async upsert(table: string, rows: Record<string, unknown>[], onConflict: string) {
@@ -48,14 +56,31 @@ export class SupabaseStore implements Store {
   async saveProject(p: Project) {
     const { error } = await this.db.from('projects').upsert(toRow(p as unknown as Record<string, unknown>), { onConflict: 'id' });
     if (error) throw new Error(error.message);
+    await this.bump();   // a building's details are part of what screens keep (7 Dec 2026)
   }
-  async loadState(pid: string, o: LoadOpts): Promise<State> {
-    const [projRows, tplRows, setRows, ctrRows, ...tables] = await Promise.all([
+  /** 7 Dec 2026 (speed): what was last read of each building, kept in this server's memory with the data's revision
+   *  (counters.__rev, which every save changes). A screen re-reads the building only when the revision has moved on, or
+   *  after a minute in any case (for changes made straight in the database). Changes always read afresh (o.fresh). */
+  private static mem = new Map<string, { rev: number; at: number; json: string }>();
+  private async readBuilding(pid: string) {
+    const [company, projRows, tplRows, setRows, ctrRows, ...tables] = await Promise.all([
+      this.getCompany(),
       this.db.from('projects').select('*').eq('id', pid).then(r => r.data || []),
       this.all('templates'), this.db.from('project_settings').select('*').eq('project', pid).then(r => r.data || []), this.all('counters'),
       // approvals arrived with migration 0007: until it has run, there are none (instead of every page failing).
       ...STATE_TABLES.map(t => t === 'approvals' || t === 'requests' ? this.all(t, ['project', pid]).catch(() => []) : this.all(t, ['project', pid]))
     ]);
+    return { company, projRows, tplRows, setRows, ctrRows, tables };
+  }
+  async loadState(pid: string, o: LoadOpts): Promise<State> {
+    const rev = await this.revision().catch(() => 0), hit = SupabaseStore.mem.get(pid);
+    let raw: Awaited<ReturnType<SupabaseStore['readBuilding']>>;
+    if (!o.fresh && rev && hit && hit.rev === rev && Date.now() - hit.at < 60_000) raw = JSON.parse(hit.json);
+    else {
+      raw = await this.readBuilding(pid);   // the revision was read first: a save made meanwhile moves it on, so this copy isn't reused after it
+      if (rev && raw.projRows.length) SupabaseStore.mem.set(pid, { rev, at: Date.now(), json: JSON.stringify(raw) });
+    }
+    const { company, projRows, tplRows, setRows, ctrRows, tables } = raw;
     if (!projRows.length) throw new Error(`Unknown project ${pid}`);
     const proj = fromRow<Project & { sort?: number }>(projRows[0]); delete proj.sort;
     const templates: Record<string, Template> = JSON.parse(JSON.stringify(TEMPLATES));
@@ -66,7 +91,7 @@ export class SupabaseStore implements Store {
       log: [], seq: Object.fromEntries(ctrRows.map(r => [r.k as string, Number(r.n)]))
     } as unknown as State;
     STATE_TABLES.forEach((t, i) => { (s as unknown as Record<string, unknown>)[t] = natSort((tables[i] as Record<string, unknown>[]).map(r => fromRow(r))); });
-    s.company = await this.getCompany();
+    s.company = company;
     normalizeState(s);
     snapshot(s);
     return s;
@@ -86,7 +111,7 @@ export class SupabaseStore implements Store {
     await this.bump();
   }
   /** Marks that something changed, so every open screen refreshes on its next check. */
-  private async bump() { try { await this.db.from('counters').upsert([{ k: '__rev', n: Date.now() }], { onConflict: 'k' }); } catch { /* only a hint for open screens */ } }
+  private async bump() { SupabaseStore.mem.clear(); try { await this.db.from('counters').upsert([{ k: '__rev', n: Date.now() }], { onConflict: 'k' }); } catch { /* only a hint for open screens */ } }
   async ping() { const { error } = await this.db.from('counters').select('k').limit(1); if (error) throw new Error(error.message); }
   async revision() { const { data } = await this.db.from('counters').select('n').eq('k', '__rev').limit(1); return Number(data?.[0]?.n || 0); }
   async withLock<T>(fn: () => Promise<T>): Promise<T> {
@@ -141,6 +166,7 @@ export class SupabaseStore implements Store {
       await this.upsert('counters', Object.entries(s.seq).map(([k, n]) => ({ k, n: Math.max(n, m.get(k) || 0) })), 'k');
     }
     if (s.log.length) { await this.appendLog(s.log); s.log = []; }
+    await this.bump();
   }
   async saveTemplates(t: Record<string, Template>) { await this.upsert('templates', Object.values(t).map(x => toRow(x as unknown as Record<string, unknown>)), 'key'); await this.bump(); }
   async saveSettings(st: ProjectSettings) { await this.upsert('project_settings', [toRow(st as unknown as Record<string, unknown>)], 'project'); await this.bump(); }

@@ -3,7 +3,8 @@
 import type { State, Project, LogEntry, Staff, Template, ProjectSettings, Role, Company, WaLog, WaTake, WaUse, ImageRec } from '../types';
 import { STATE_TABLES, KEY, type TableName } from './tables';
 
-export interface LoadOpts { today: string; by?: string; role?: Role }
+/** fresh: read straight from the database, never a kept copy (for changes). */
+export interface LoadOpts { today: string; by?: string; role?: Role; fresh?: boolean }
 /** staffIds: only what these people did; staffOnly: only what any staff member did (not the system). */
 export interface LogQuery { project?: string | null; kinds?: string[] | null; limit?: number; staffIds?: string[] | null; staffOnly?: boolean }
 
