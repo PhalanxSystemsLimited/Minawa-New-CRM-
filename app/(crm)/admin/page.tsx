@@ -1,5 +1,6 @@
 // New: staff and roles, and the state of each connection (Supabase, WhatsApp, the scheduler).
 import { requireAdmin } from '@/lib/session';
+import { companyName } from '@/lib/docdata';
 import { getStore } from '@/lib/store';
 import { staffAction, inviteAction } from '@/lib/actions';
 import { companyAction } from '@/lib/actions-desk';
@@ -148,7 +149,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<Re
     </ModalShell> : null}
     <div className="card"><h3>Company details <small>printed on every bill, statement and receipt</small></h3>
       <form action={companyAction} className="grid-add co-form">
-        <div className="form-row"><label htmlFor="co-n">Legal name</label><input id="co-n" name="legalName" defaultValue={co.legalName} required /></div>
+        <div className="form-row"><label htmlFor="co-n">Legal name</label><input id="co-n" name="legalName" defaultValue={companyName(co.legalName)} required /></div>
         <div className="form-row"><label htmlFor="co-a">Registered address</label><input id="co-a" name="address" defaultValue={co.address} /></div>
         <div className="form-row"><label htmlFor="co-t">NTN</label><input id="co-t" name="ntn" defaultValue={co.ntn} /></div>
         <div className="form-row"><label htmlFor="co-p">Phone for owners</label><input id="co-p" name="phone" defaultValue={co.phone} /></div>

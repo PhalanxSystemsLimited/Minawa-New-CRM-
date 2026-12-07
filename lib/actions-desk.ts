@@ -185,7 +185,7 @@ export async function companyAction(fdata: FormData) {
   const { requireAdmin } = await import('./session');
   const staff = await requireAdmin();
   const { getStore } = await import('./store'), { staffLog } = await import('./ops');
-  await (await getStore()).saveCompany({ legalName: S(fdata, 'legalName') || 'Minawa (Pvt) Ltd', address: S(fdata, 'address'), ntn: S(fdata, 'ntn'), phone: S(fdata, 'phone'), email: S(fdata, 'email') });
+  await (await getStore()).saveCompany({ legalName: S(fdata, 'legalName') || 'Minawa Construction', address: S(fdata, 'address'), ntn: S(fdata, 'ntn'), phone: S(fdata, 'phone'), email: S(fdata, 'email') });
   await staffLog(staff, `Company details changed by ${staffName(staff)}`);
   go('/admin', 'Company details saved. They print on every bill and receipt.');
 }

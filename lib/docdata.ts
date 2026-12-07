@@ -16,6 +16,8 @@ export interface DocData {
   kv: [string, string][];
   tables: { head?: [string, string]; rows: DocRow[] }[];
   howToPay?: string[] | null; fine?: string | null; foot?: string | null; paras?: string[]; org?: string;
+  /** The company's name on the letterhead (7 Dec 2026: Minawa Construction, from the company settings). */
+  brand?: string;
   /** Bill vouchers: the amount payable by the due date, and after it (with the fine), in a strip at the top. */
   voucher?: { no: string; due: string; within: string; after: string | null; afterNote: string } | null;
   /** Bill vouchers: the office copy at the foot, cut off and kept by the building manager when they take the money. */
@@ -35,7 +37,11 @@ function voucherOf(o: Owner, no: string, due: string, total: number): NonNullabl
 const counterfoilOf = (o: Owner, no: string, due: string, total: number): [string, string][] =>
   [['Voucher', no], ['Apartment', `${o.apt} · ${o.name}`], ['Due date', fd(due)], ['Amount', rs(Math.max(0, total))], ['Received (Rs)', ''], ['Building manager\'s signature', '']];
 /** Company line printed at the foot of every document. */
-export function orgLine() { const c = cur().company; if (!c) return ''; return [c.legalName, c.address, c.ntn ? `NTN ${c.ntn}` : '', c.phone, c.email].filter(Boolean).join(' · '); }
+/** The company's name: the legal name in the company settings, Minawa Construction until one is saved. */
+export function brandName() { return companyName(cur().company?.legalName); }
+/** The old default name (before 7 Dec 2026) counts as not set: documents say Minawa Construction. */
+export const companyName = (n?: string | null) => !n || n.trim() === 'Minawa (Pvt) Ltd' ? 'Minawa Construction' : n.trim();
+export function orgLine() { const c = cur().company; if (!c) return ''; return [companyName(c.legalName), c.address, c.ntn ? `NTN ${c.ntn}` : '', c.phone, c.email].filter(Boolean).join(' · '); }
 const S = () => cur();
 /** How an owner pays: in cash to the building manager against a receipt, or by bank transfer to Minawa's account. */
 const howToPay = (ref: string) => { const b = bankOf(S().proj.bank); return [`Pay in cash to your building manager and show this voucher (${ref}). They keep the office copy and give you a receipt.`,
@@ -63,7 +69,7 @@ export function billDoc(b: Bill): DocData {
   }
   const total = b.bd ? b.bd.total : Math.max(0, b.prev + b.net - b.fromCredit), vno = `V-${b.id}`;
   return {
-    org: orgLine(), kind: 'bill', filename: `Bill-voucher-${b.period}${b.months > 1 ? '-' + b.periodEnd : ''}-${o.apt}.pdf`, project: proj.name, subtitle: `${proj.name} · Maintenance bill voucher`, refNo: vno, refSub: periodLabel(b),
+    org: orgLine(), brand: brandName(), kind: 'bill', filename: `Bill-voucher-${b.period}${b.months > 1 ? '-' + b.periodEnd : ''}-${o.apt}.pdf`, project: proj.name, subtitle: `${proj.name} · Maintenance bill voucher`, refNo: vno, refSub: periodLabel(b),
     voucher: voucherOf(o, vno, b.dueDate, total), counterfoil: counterfoilOf(o, vno, b.dueDate, total),
     kv: [['Apartment', `${o.apt} · Block ${o.block} · ${o.type}`], ['Owner', o.name], ['Billing date', fd(b.billDate)], ['Due date', fd(b.dueDate)]],
     tables,
@@ -81,7 +87,7 @@ export function receiptDoc(p: Payment): DocData {
   const rank = { dues: 0, fee: 1, credit: 2 }, rows = (p.applied || []).slice().sort((a, b) => rank[a.kind] - rank[b.kind]);
   const bal = p.balAfter < 0 ? `${rs(-p.balAfter)} advance credit` : p.balAfter > 0 ? rs(p.balAfter) : 'Rs 0 · all paid';
   return {
-    org: orgLine(), kind: 'receipt', filename: `Receipt-${p.receipt}.pdf`, project: proj.name, subtitle: `${proj.name} · Payment receipt`, refNo: p.receipt, refSub: `${fd(p.d)}, ${p.t}`, stamp, kv,
+    org: orgLine(), brand: brandName(), kind: 'receipt', filename: `Receipt-${p.receipt}.pdf`, project: proj.name, subtitle: `${proj.name} · Payment receipt`, refNo: p.receipt, refSub: `${fd(p.d)}, ${p.t}`, stamp, kv,
     tables: [
       { head: ['This payment paid', 'Amount'], rows: [...(rows.length ? rows.map(r => ({ label: r.label, amount: rs(r.amount) })) : [{ label: 'Maintenance dues, oldest first', amount: rs(p.amount) }]), { label: 'Amount received', amount: rs(p.amount), tot: true }] },
       { rows: [...(p.before != null ? [{ label: 'Owed before this payment', amount: p.before < 0 ? `${rs(-p.before)} credit` : rs(p.before) }] : []), { label: 'Balance now', amount: bal, bold: true }] }
@@ -101,7 +107,7 @@ export function statementDoc(o: Owner): DocData {
   const due = lastDue && lastDue >= today ? lastDue : !lastDue && (o.openingLeft || 0) > 0 && openingDue() >= today ? openingDue() : today;
   const vno = `V-${o.apt.replace(/\s+/g, '')}-${today.replace(/-/g, '')}`;
   return {
-    org: orgLine(), kind: 'statement', filename: `Bill-voucher-${o.apt}-${today}.pdf`, project: proj.name, subtitle: `${proj.name} · Maintenance bill voucher`, refNo: vno, refSub: `Issued ${fd(today)}`,
+    org: orgLine(), brand: brandName(), kind: 'statement', filename: `Bill-voucher-${o.apt}-${today}.pdf`, project: proj.name, subtitle: `${proj.name} · Maintenance bill voucher`, refNo: vno, refSub: `Issued ${fd(today)}`,
     voucher: bal > 0 ? voucherOf(o, vno, due, bal) : null, counterfoil: bal > 0 ? counterfoilOf(o, vno, due, bal) : null,
     kv: [['Apartment', `${o.apt} · Block ${o.block} · ${o.type}`], ['Owner', o.name], ['Issued on', fd(today)], ['Due date', bal > 0 ? (due > today ? fd(due) : 'Overdue: please pay now') : 'Nothing due']],
     tables: [{ head: ['What is owed', 'Amount'], rows }],
@@ -113,8 +119,8 @@ export function statementDoc(o: Owner): DocData {
 export function clearanceDoc(o: Owner, c: Clearance): DocData {
   const proj = S().proj;
   return {
-    org: orgLine(), kind: 'clearance', filename: `Clearance-${c.no}.pdf`, project: proj.name, subtitle: proj.name, refNo: c.no, refSub: fd(c.d), certificate: 'DUES CLEARANCE CERTIFICATE',
-    paras: [`This certifies that Apartment ${o.apt} (Block ${o.block}, ${o.type}), owned by ${o.name}, has no outstanding maintenance dues with Minawa Group as of ${fd(c.d)}.`, 'This certificate is required before a transfer NOC is issued.'],
+    org: orgLine(), brand: brandName(), kind: 'clearance', filename: `Clearance-${c.no}.pdf`, project: proj.name, subtitle: proj.name, refNo: c.no, refSub: fd(c.d), certificate: 'DUES CLEARANCE CERTIFICATE',
+    paras: [`This certifies that Apartment ${o.apt} (Block ${o.block}, ${o.type}), owned by ${o.name}, has no outstanding maintenance dues with ${brandName()} as of ${fd(c.d)}.`, 'This certificate is required before a transfer NOC is issued.'],
     kv: [['Issued by', c.by], ['Ledger balance', rs(0)]], tables: []
   };
 }
@@ -140,7 +146,7 @@ export function historyDoc(o: Owner): DocData {
     .map(e => [fd(e.d), e.kind === 'fine' ? 'Fine' : e.kind === 'reversal' ? 'Payment reversed' : e.kind === 'discount' ? 'Discount' : 'Adjustment', e.desc, rs(e.amount)]);
   const bal = balance(o), billed = sum('bill') + sum('utility'), fines = sum('fine'), disc = -sum('discount'), adj = sum('adjustment') + sum('reversal');
   return {
-    org: orgLine(), kind: 'history', filename: `Payment-history-${o.apt}-${today}.pdf`, project: proj.name, subtitle: `${proj.name} · Payment history`, refNo: o.apt, refSub: `As of ${fd(today)}`,
+    org: orgLine(), brand: brandName(), kind: 'history', filename: `Payment-history-${o.apt}-${today}.pdf`, project: proj.name, subtitle: `${proj.name} · Payment history`, refNo: o.apt, refSub: `As of ${fd(today)}`,
     kv: [['Apartment', `${o.apt} · Block ${o.block} · ${o.type}`], ['Customer', o.name], ['In possession', `${o.possessionKnown ? fd(o.possession) : 'before the office list'}${o.closedOn ? ` – ${fd(o.closedOn)}` : ' – now'}`],
       ['Plan', ({ monthly: 'Monthly', quarterly: 'Quarterly', sixmonthly: 'Every 6 months', annual: 'Yearly' } as Record<string, string>)[o.plan || 'monthly']], ['Fine rate now', `${feePct()}% of what is late`],
       ['Discount', o.discount ? (o.discount.kind === 'pct' ? `${o.discount.value}%` : rs(o.discount.value)) : 'None'], ...(o.generator ? [['Generator', 'On the Generator list'] as [string, string]] : [])],
@@ -172,7 +178,7 @@ export function aptHistoryDoc(o: Owner): DocData {
   const elec = accts.flatMap(a => billsOf(a).filter(b => !b.months).map(b => [fm(b.period), a.name, b.lines.filter(l => l.kind === 'utility').map(l => l.label.replace(/^[^,]+, [A-Za-z]+ \d{4} ?/, '').replace(/[()]/g, '')).join('; ') || '—', rs(b.net), rs(b.paid), fd(b.dueDate)]));
   const cur0 = accts.find(a => a.status === 'active');
   return {
-    org: orgLine(), kind: 'apthistory', filename: `Apartment-history-${o.apt}-${today}.pdf`, project: proj.name, subtitle: `${proj.name} · Apartment history`, refNo: o.apt, refSub: `As of ${fd(today)}`,
+    org: orgLine(), brand: brandName(), kind: 'apthistory', filename: `Apartment-history-${o.apt}-${today}.pdf`, project: proj.name, subtitle: `${proj.name} · Apartment history`, refNo: o.apt, refSub: `As of ${fd(today)}`,
     kv: [['Apartment', `${o.apt} · Block ${o.block} · ${o.type}`], ['Now', cur0 ? `${cur0.name} (since ${cur0.possessionKnown ? fd(cur0.possession) : 'before the office list'})` : 'Vacant'], ['Customers on record', String(accts.length)]],
     tables: [],
     grids: [

@@ -12,7 +12,7 @@ import { PLAN_LABEL } from './types';
 import { cur } from './engine';
 import { custId } from './people';
 import { yearDues } from './requests';
-import { orgLine, type DocData } from './docdata';
+import { orgLine, brandName, type DocData } from './docdata';
 import { fd, rs, periodText } from './fmt';
 
 const idN = (e: Entry) => +(e.id.match(/(\d+)$/)?.[1] || 0);
@@ -58,7 +58,7 @@ export function accountDoc(o: Owner, from: string, to: string): DocData {
   const payRows = a.pays.map(p => [fd(p.d), p.receipt, rs(p.amount), p.periodFrom ? periodText(p.periodFrom, p.periodTo) : '—', /bank/i.test(p.method) ? 'Bank transfer' : 'Cash',
     p.txn ? `TXN ${p.txn}` : p.entryId ? `Cash book ${p.ref}` : p.ref || '', p.enteredBy || p.by || '', status(p)]);
   return {
-    org: orgLine(), kind: 'account', filename: `Statement-${o.apt}-${from}-to-${to}.pdf`, project: S.proj.name, subtitle: `${S.proj.name} · Statement of account`, refNo: custId(o), refSub: `${fd(from)} – ${fd(to)}`,
+    org: orgLine(), brand: brandName(), kind: 'account', filename: `Statement-${o.apt}-${from}-to-${to}.pdf`, project: S.proj.name, subtitle: `${S.proj.name} · Statement of account`, refNo: custId(o), refSub: `${fd(from)} – ${fd(to)}`,
     kv: [['Apartment', `${o.apt} · Block ${o.block} · ${o.type}`], ['Customer', `${o.name}${o.status === 'closed' ? ` (left ${o.closedOn ? fd(o.closedOn) : ''})` : ''}`], ['Customer ID', custId(o)],
       ['Billing plan', PLAN_LABEL[o.plan || 'monthly']], ['Period', `${fd(from)} – ${fd(to)}`], ['Statement made', fd(today)]],
     tables: [{ head: ['Summary', 'Amount'], rows: [
@@ -93,7 +93,7 @@ export function closingDoc(from: string, to: string): DocData {
   grid.push(['Total', `${rows.length} customers`, money(sum('opening')), rs(sum('charges')), rs(sum('fines')), rs(sum('credits')), rs(sum('paid')), money(sum('closing'))]);
   const owing = rows.filter(r => r.closing > 0);
   return {
-    org: orgLine(), kind: 'closing', filename: `Closing-statement-${S.project}-${from}-to-${to}.pdf`, project: S.proj.name, subtitle: `${S.proj.name} · Closing statement`, refNo: S.proj.name, refSub: `${fd(from)} – ${fd(to)}`,
+    org: orgLine(), brand: brandName(), kind: 'closing', filename: `Closing-statement-${S.project}-${from}-to-${to}.pdf`, project: S.proj.name, subtitle: `${S.proj.name} · Closing statement`, refNo: S.proj.name, refSub: `${fd(from)} – ${fd(to)}`,
     kv: [['Building', S.proj.name], ['Period', `${fd(from)} – ${fd(to)}`], ['Customers', String(rows.length)], ['Statement made', fd(S.today)]],
     tables: [{ head: ['Summary', 'Amount'], rows: [
       { label: `Owed on ${fd(from)} (opening)`, amount: money(sum('opening')) },

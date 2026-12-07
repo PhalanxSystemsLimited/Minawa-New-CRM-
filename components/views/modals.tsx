@@ -36,7 +36,7 @@ function PayPhoto({ o, label, hint, always }: { o: Owner; label: string; hint: s
 export function DocView({ d }: { d: DocData }) {
   return (
     <div className="doc">
-      <div className="dh"><div><img className="doc-logo" src="/assets/minawa-logo.png" alt="Minawa Group" /><div className="sub">{d.subtitle}</div></div><div style={{ textAlign: 'right' }}><div><b>{d.refNo}</b></div><div className="sub">{d.refSub}</div></div></div>
+      <div className="dh"><div><div className="doc-brand"><img src="/assets/minawa-mark.png" alt="" /><div><b>{(d.brand || 'Minawa Construction').toUpperCase()}</b><span>Maintenance Department</span></div></div><div className="sub">{d.subtitle}</div></div><div style={{ textAlign: 'right' }}><div><b>{d.refNo}</b></div><div className="sub">{d.refSub}</div></div></div>
       {d.stamp ? <div className={'rstamp' + (d.stamp.sp ? ' sp' : '')}><span className="rs-ic" aria-hidden="true">✓</span><div className="rs-t"><b>{d.stamp.title}</b><span>{d.stamp.text}</span></div><div className="rs-amt num">{d.stamp.amount}</div></div> : null}
       {d.certificate ? <div className="stamp">{d.certificate}</div> : null}
       {(d.paras || []).map((p, i) => <div key={i}>{p}</div>)}

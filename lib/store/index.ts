@@ -54,7 +54,7 @@ export interface Store {
   getImage(id: string): Promise<ImageRec | null>;
   linkImage(id: string, refId: string): Promise<void>;
 }
-export const DEFAULT_COMPANY: Company = { legalName: 'Minawa (Pvt) Ltd', address: '', ntn: '', phone: '', email: '' };
+export const DEFAULT_COMPANY: Company = { legalName: 'Minawa Construction', address: '', ntn: '', phone: '', email: '' };
 
 /** Fills fields added after the first version, so older saved data still loads. */
 export function normalizeState(s: State) {
