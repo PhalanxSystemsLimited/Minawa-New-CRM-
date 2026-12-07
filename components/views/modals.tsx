@@ -182,13 +182,26 @@ export function OwnerModal({ m, o }: { m: string; o: Owner }) {
       {PayPhoto({ o, label: 'Photo of the bank transfer', hint: 'Take a photo of the transfer on the customer\'s phone screen (or of the bank slip). It is shrunk before saving; the Accountant and the Admin open it with the payment.' })}
       <div className="form-row"><label htmlFor="rc-n">Note (optional)</label><input id="rc-n" name="note" type="text" placeholder="e.g. Paid at the site office" /></div>
       <div className="m-actions"><CloseBtn /><Submit>Save and send the receipt</Submit></div></form></ModalShell>; }
-      return <ModalShell title="Record a cash payment"><form action={act.recordPaymentAction} style={col}>{hidden(o)}
-      <div className="callout">Cash {o.name} paid at the office. It counts straight away and the receipt waits in your Receipts to send. {o.name} owes {rs(Math.max(0, bal))}.</div>
+      // 7 Dec 2026: the accountant records cash or a bank transfer. Bank: the transaction ID, and (optionally) a photo of
+      // the customer's phone screen, taken with the camera or chosen from the phone.
+      { const b = bankOf(cur().proj.bank);
+      return <ModalShell title="Record a payment"><form action={act.recordPaymentAction} style={col} className="rp-form">{hidden(o)}
+      <div className="callout">A payment {o.name} made at the office: cash, or a bank transfer into Minawa&apos;s account. It counts straight away and the receipt waits in your Receipts to send. {o.name} owes {rs(Math.max(0, bal))}.</div>
+      <fieldset className="pay-via"><legend>Received as</legend>
+        <label className="pay-via-o"><input type="radio" name="method" value="Cash" defaultChecked={via !== 'bank'} /> <span><b>Cash</b><small>paid at the office</small></span></label>
+        <label className="pay-via-o"><input type="radio" name="method" value="Bank transfer" defaultChecked={via === 'bank'} /> <span><b>Bank transfer</b><small>{b ? `into ${b.bank} A/C ${b.account}` : 'into Minawa\'s account'}</small></span></label>
+      </fieldset>
+      {cur().settings.rules.utilities.includes('Electricity') ? <fieldset className="pay-via"><legend>Payment for</legend>
+        <label className="pay-via-o"><input type="radio" name="forWhat" value="maintenance" defaultChecked /> <span><b>Maintenance</b><small>bills and earlier dues</small></span></label>
+        <label className="pay-via-o"><input type="radio" name="forWhat" value="electricity" /> <span><b>Electricity</b><small>pays the electricity bills first</small></span></label>
+      </fieldset> : null}
       <div className="form-row"><label htmlFor="rp-amt">Amount (Rs)</label><input id="rp-amt" name="amt" type="number" min="1" step="1" required defaultValue={Math.max(0, bal) || ''} /></div>
       {guard(o)}
-      <input type="hidden" name="method" value="Cash" />
-      <div className="form-row"><label htmlFor="rp-ref">Receipt number given</label><input id="rp-ref" name="ref" type="text" placeholder="e.g. Office book 2, No. 58" required /></div>
-      <div className="m-actions"><CloseBtn /><Submit>Record cash payment</Submit></div></form></ModalShell>;
+      <div className="form-row rp-cash"><label htmlFor="rp-ref">Receipt number given</label><input id="rp-ref" name="ref" type="text" placeholder="e.g. Office book 2, No. 58" /></div>
+      <div className="form-row rp-bank"><label htmlFor="rp-txn">Bank transaction ID</label><input id="rp-txn" name="txn" type="text" maxLength={80} placeholder="e.g. FT2611180042 or the IBFT reference" /></div>
+      <div className="rp-bank">{photoStore() ? <PhotoField pid={cur().project} owner={o.id} label="Photo of the transfer" hint="The customer's phone screen showing the transfer, or the bank slip. Take it with the camera or choose it from the phone; it is kept with the payment." />
+        : <div className="callout"><div>Photos aren&apos;t set up yet, so no photo is taken for now.</div></div>}</div>
+      <div className="m-actions"><CloseBtn /><Submit>Record payment</Submit></div></form></ModalShell>; }
     case 'promise': return <ModalShell title="Promise to pay"><form action={act.promiseAction} style={col}>{hidden(o)}
       <div className="form-row"><label htmlFor="pp-d">Owner promised to pay by</label><input id="pp-d" name="d" type="date" required min={addDays(S.today, 1)} max={addDays(S.today, 60)} defaultValue={addDays(S.today, 7)} /></div>
       <div className="form-row"><label htmlFor="pp-n">What they said</label><input id="pp-n" name="note" type="text" placeholder="e.g. Salary comes on the 10th" /></div>

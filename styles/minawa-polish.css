@@ -1349,3 +1349,6 @@ html[data-theme=frost] .su-check > div{background:rgba(255,255,255,.12)}
 @keyframes thmIn{from{transform:rotate(-90deg) scale(.6);opacity:.3}to{transform:none;opacity:1}}
 @keyframes thmRock{0%{transform:rotate(-40deg) scale(.7);opacity:.3}60%{transform:rotate(12deg)}100%{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.thm-b.on svg{animation:none}}
+/* ===== Update 153: record a payment (accountant): bank fields only for a bank transfer, receipt number only for cash ===== */
+.rp-form:has(input[name="method"][value="Cash"]:checked) .rp-bank{display:none}
+.rp-form:has(input[name="method"][value="Bank transfer"]:checked) .rp-cash{display:none}

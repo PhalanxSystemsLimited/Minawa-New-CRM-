@@ -55,7 +55,20 @@ export async function recordPaymentAction(fdata: FormData) {
   if (amt > lim!.owed && S(fdata, 'over') !== '1') go(formBack, `Rs ${amt.toLocaleString('en-US')} is more than the Rs ${lim!.owed.toLocaleString('en-US')} owed: tick to confirm the amount (the extra becomes advance credit)`);
   // A building manager enters a payment (cash or bank transfer): since 19 Nov 2026 it counts at once (balance, receipt)
   // and he goes straight to sending the receipt; the Accountant then confirms he received the money.
-  if (!S(fdata, 'ref')) go(ownerPath(pid, oid, fdata) + '?m=recpay', 'Enter the receipt number you gave the owner');
+  // 7 Dec 2026: the accountant records cash (receipt number) or a bank transfer (transaction ID, and an optional photo of
+  // the customer's phone screen). A bank transfer isn't cash, so it goes in no hand-over.
+  const bank = S(fdata, 'method') === 'Bank transfer', txn = S(fdata, 'txn').slice(0, 80), forWhat = S(fdata, 'forWhat') === 'electricity' ? 'electricity' as const : null;
+  if (bank) {
+    if (!txn) go(formBack, 'Enter the bank transaction ID');
+    let photo: string | null = null;
+    try { photo = (await photoFor(S(fdata, 'photo'), pid, 'payment'))?.id || null; } catch (e) { go(formBack, (e as Error).message); }
+    const name = staffName(staff);
+    const p = await mutate(pid, staff, s => recordPayment(needOwner(s, oid), amt, 'Bank transfer', S(fdata, 'ref') || txn, s.today, 'staff', at(15), name,
+      { collectorId: staff.id, collectorName: name, enteredBy: name, approvedBy: name, approvedAt: `${s.today} ${at(15)}`, txn, photoId: photo, forWhat }));
+    if (photo) await (await getStore()).linkImage(photo, p.id).catch(() => undefined);
+    redirect(`${ownerPath(pid, oid, fdata)}?doc=receipt:${p.id}&flash=staff`);
+  }
+  if (!S(fdata, 'ref')) go(formBack, 'Enter the receipt number you gave the customer');
   const p = await mutate(pid, staff, s => officeCash(needOwner(s, oid), amt, S(fdata, 'ref'), s.today, at(15), staff.id, staffName(staff)));
   redirect(`${ownerPath(pid, oid, fdata)}?doc=receipt:${p.id}&flash=staff`);
 }
