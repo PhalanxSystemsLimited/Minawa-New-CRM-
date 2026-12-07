@@ -71,7 +71,8 @@ export function customerActions(o: Owner, base: string) {
     return <Go key={i} href={x.href} className={'cm-item' + (x.danger ? ' danger' : '')}>{inner}</Go>;
   };
   return <div className="cus-acts no-print">
-    {!closed && bal > 0 && role !== 'admin' ? <Go href={m('recpay')} className="btn primary"><Ic n="cash" s={16} /> Record payment</Go> : null}
+    {/* 7 Dec 2026: shown whenever the customer is current, not only when something is owed (a payment then is kept as advance). */}
+    {!closed && role !== 'admin' ? <Go href={m('recpay')} className="btn primary" title={bal > 0 ? undefined : 'Nothing is owed now: the payment is kept as advance for the next bills'}><Ic n="cash" s={16} /> Record payment</Go> : null}
     {!closed && bal > 0 && !o.exempt && mgr ? <Go href={m('send')} className="btn wa"><Wa /> Send on WhatsApp</Go> : null}
     <details className="more cm-more"><summary className="btn"><Ic n="menu" s={16} /> More</summary>
       <div className="menu cm-menu" role="menu">
