@@ -17,7 +17,7 @@ export async function GET(req: Request) {
     .head(['Building', 'Apartment', 'Block', 'Type', 'Customer', 'WhatsApp', ['Owes (Rs)', 'money'], 'Possession date (fill in)']);
   for (const id of pids) {
     const s = await load(id, staff);
-    use(s, () => apartments().filter(o => o.status === 'active' && !o.possessionKnown).sort(aptOrder)
+    use(s, () => apartments().filter(o => o.status === 'active' && !o.possessionKnown && !o.dueFrom).sort(aptOrder)
       .forEach(o => x.row([s.proj.name, o.apt, o.block, o.type, o.name, o.noPhone ? '' : o.phone, Math.max(0, balance(o)), ''])));
   }
   return xlsxResponse(x, `minawa-no-possession-date-${pid || 'all'}-${todayPKT()}`);

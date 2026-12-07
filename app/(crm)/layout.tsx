@@ -41,7 +41,7 @@ export default async function CrmLayout({ children }: { children: React.ReactNod
     // Payments this person hasn't seen on the project's Payments page yet.
     const since = jar.get(paySeenCookie(staff.id, p.id))?.value || addDays(todayPKT(), -NEW_DAYS) + 'T00:00';
     const pays = s.payments.filter(x => payKey(x) > since).length;
-    const nopos = s.owners.filter(o => o.status === 'active' && !o.possessionKnown).length;
+    const nopos = s.owners.filter(o => o.status === 'active' && !o.possessionKnown && !o.dueFrom).length;
     return { id: p.id, name: p.name, place: p.place, live: true, todo: myTasks(projectTasks(s), staff).length, pays, nopos };
   }));
   // The bell: an Admin's approvals; everyone else's own To do (see lib/tasks.ts).

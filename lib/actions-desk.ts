@@ -204,7 +204,7 @@ export async function instalmentAction(fdata: FormData) {
 export async function dueAction(fdata: FormData) {
   const staff = await requireStaff(), pid = S(fdata, 'pid'), oid = S(fdata, 'oid'), back = S(fdata, 'back') === `/customers/${pid}/${oid}` ? `/customers/${pid}/${oid}` : `/p/${pid}/apartments/${oid}`;
   let r: Awaited<ReturnType<typeof changeOrRequest>> | null = null, err = '';
-  try { r = await mutate(pid, staff, () => { const o = ownerById(oid); if (!o) throw new Error('Apartment not found'); return changeOrRequest(o, 'due', { dueDay: Math.round(+S(fdata, 'dueDay')) }, S(fdata, 'reason')); }, { send: false }); }
+  try { r = await mutate(pid, staff, () => { const o = ownerById(oid); if (!o) throw new Error('Apartment not found'); return changeOrRequest(o, 'due', { dueFrom: S(fdata, 'dueFrom'), plan: S(fdata, 'plan') || o.plan || 'monthly' }, S(fdata, 'reason')); }, { send: false }); }
   catch (e) { err = (e as Error).message; }
   if (!r) go(`${back}?m=due`, err || 'Not saved');
   go(back, r!.text);

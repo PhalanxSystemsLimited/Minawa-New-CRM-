@@ -18,7 +18,7 @@ export default async function Possession({ searchParams }: { searchParams: Promi
   const states = await Promise.all((pid ? all.filter(p => p.id === pid) : all).map(p => load(p.id, me)));
   const rows = states.flatMap(s => use(s, () => {
     const waiting = new Map(s.approvals.filter(a => a.kind === 'posdate' && a.status === 'pending' && a.ownerId).map(a => [a.ownerId!, String((a.change as Record<string, unknown>).possession || '')]));
-    return apartments().filter(o => o.status === 'active' && !o.possessionKnown).sort(aptOrder)
+    return apartments().filter(o => o.status === 'active' && !o.possessionKnown && !o.dueFrom).sort(aptOrder)
       .map(o => ({ o, pid: s.project, pname: s.proj.name, bal: balance(o), waiting: waiting.get(o.id) || null }));
   })).filter(x => !q || `${x.o.apt} ${x.o.name} ${x.o.block}`.toLowerCase().includes(q));
   const per = new Map<string, number>(); for (const x of rows) per.set(x.pname, (per.get(x.pname) || 0) + 1);

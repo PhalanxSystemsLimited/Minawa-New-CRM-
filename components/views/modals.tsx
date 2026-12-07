@@ -21,7 +21,8 @@ import { intl } from '@/lib/dispatch';
 import { waTestNumber } from '@/lib/whatsapp';
 import { PhotoField } from '../PhotoField';
 import { AmountGuard } from '../AmountGuard';
-import { payLimits, noWa, waName, waPhone, tenantOn } from '@/lib/engine';
+import { payLimits, noWa, waName, waPhone, tenantOn, nextSlotFor, dueDayOf } from '@/lib/engine';
+import { DuePreview } from '../DuePreview';
 /** The amount checks under an amount field (21 Nov 2026). */
 const guard = (o: Owner) => { const l = payLimits(o); return <AmountGuard owed={l.owed} cap={l.cap} who={o.name} />; };
 import { photoStore } from '@/lib/images';
@@ -151,12 +152,22 @@ export function OwnerModal({ m, o }: { m: string; o: Owner }) {
       <div className="m-actions"><CloseBtn /><Submit>Cancel this entry</Submit></div></form></ModalShell>;
   }
   switch (m) {
-    case 'due': return <ModalShell title="Due date for this owner"><form action={dueAction} style={col}>{hidden(o)}
-      <div className="callout">For {o.name} only, from the next bill: each bill is due on this day of the month after the bill. {o.dueDay ? `Now: the ${ord(o.dueDay)}.` : 'Now: the project\'s due date.'}</div>
-      <div className="form-row"><label htmlFor="du-d">Due on the</label><select id="du-d" name="dueDay" defaultValue={o.dueDay || 15}>{Array.from({ length: 28 }, (_, i) => i + 1).map(d => <option key={d} value={d}>{ord(d)} of the month after the bill</option>)}</select></div>
-      <div className="form-row"><label htmlFor="du-r">Reason{isAdmin() ? ' (optional)' : ''}</label><input id="du-r" name="reason" type="text" required={!isAdmin()} placeholder="e.g. Salary comes on the 20th" /></div>
+    case 'due': {   // 7 Dec 2026: the next due date on a calendar and how often; the schedule runs from that date
+      const sl = nextSlotFor(o), r = S.settings.rules, plan = o.plan || 'monthly';
+      const lastTo = billsOf(o).filter(b => b.months > 0 && b.covTo).map(b => b.covTo as string).sort().pop();
+      const fromDay = lastTo ? addDays(lastTo, 1) : o.firstBill && o.possessionKnown ? o.possession : (S.goLive > o.possession ? S.goLive : o.possession);
+      return <ModalShell title="Due date for this customer"><form action={dueAction} style={col}>{hidden(o)}
+      <div className="callout">For {o.name} only. Pick the next date the maintenance is due and how often after that. Each bill goes out {r.billLead} days before its due date, reminders follow, and the late warning comes {r.warnAfter} days after it. Now: {o.dueFrom ? 'their own due date' : `due on the ${ord(dueDayOf(o))} (the possession day)`}{sl ? `, next due ${fd(sl.due)}` : ''}, {PLAN_LABEL[plan].toLowerCase()}.</div>
+      <div className="grid2">
+        <div className="form-row"><label htmlFor="du-d">Next due date</label><input id="du-d" name="dueFrom" type="date" required defaultValue={sl?.due || ''} min={o.possessionKnown ? addDays(o.possession, 1) : addDays(S.today, -366)} max={addDays(S.today, 3 * 366)} /></div>
+        <div className="form-row"><label htmlFor="du-p">Then a bill every</label><select id="du-p" name="plan" defaultValue={plan}>
+          <option value="monthly">1 month</option>{plan === 'quarterly' ? <option value="quarterly">3 months</option> : null}<option value="sixmonthly">6 months</option><option value="annual">1 year (12 months)</option></select></div>
+      </div>
+      <DuePreview billLead={r.billLead} warnAfter={r.warnAfter} fromDay={fromDay} today={S.today} />
+      <div className="form-row"><label htmlFor="du-r">Reason{isAdmin() ? ' (optional)' : ''}</label><input id="du-r" name="reason" type="text" required={!isAdmin()} placeholder="e.g. Pays once a year in March" /></div>
       {isAdmin() ? null : <div className="callout warn"><div>The Admin approves this first and sees your reason.</div></div>}
       <div className="m-actions"><CloseBtn /><Submit>{isAdmin() ? 'Save due date' : 'Send for approval'}</Submit></div></form></ModalShell>;
+    }
     case 'recpay': if (cur().role === 'admin') { const lm = payLimits(o); return <ModalShell title="Record a payment"><form action={act.recordPaymentAction} style={col}>{hidden(o)}<input type="hidden" name="method" value="Cash" /><input type="hidden" name="over" value="1" />
       <div className="callout">Payments are entered by the building manager or the Accountant. Only an amount above the most one entry can take ({rs(lm.cap)} for {o.name}, who owes {rs(lm.owed)}) is entered here, by you, after checking it is right.</div>
       <div className="form-row"><label htmlFor="ra-amt">Amount (Rs), above {rs(lm.cap)}</label><input id="ra-amt" name="amt" type="number" min={lm.cap + 1} step="1" required /></div>

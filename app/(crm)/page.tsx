@@ -162,7 +162,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
     </div>
     {(() => {
       // Customers with no possession date (due on the 1st until one is added), for the person's buildings: a slim notice.
-      const per = states.map(s => ({ p: s.proj, n: s.owners.filter(o => o.status === 'active' && !o.possessionKnown).length })).filter(x => x.n), n = per.reduce((a, x) => a + x.n, 0);
+      const per = states.map(s => ({ p: s.proj, n: s.owners.filter(o => o.status === 'active' && !o.possessionKnown && !o.dueFrom).length })).filter(x => x.n), n = per.reduce((a, x) => a + x.n, 0);
       if (!n) return null;
       return <div className="strip nopos-card" data-tone="violet"><IcTile n="key" tone="violet" />
         <div className="strip-t"><b>{n} customer{n === 1 ? '' : 's'} with no possession date</b><span>Due on the 1st until a date is added · {per.map(x => `${x.p.name}: ${x.n}`).join(' · ')}{staff.role === 'admin' ? '' : ' · your dates go to the Admin for approval'}</span></div>

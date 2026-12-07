@@ -194,16 +194,21 @@ export const noWaWhy = (o: Owner) => tenantOn(o) ? 'No WhatsApp number for the t
 
 /* ---------- possession-day schedule (Phase 2) ---------- */
 /** The day of the month a customer's dues fall due: their possession day, or the 1st with no possession date on file. */
-export const dueDayOf = (o: Owner) => o.possessionKnown ? +o.possession.slice(8) : 1;
+// 7 Dec 2026: a customer's own schedule (o.dueFrom, set with "Due date for this customer"): due dates fall on that date and
+// every plan period after it, and k = 1 is that date. The first period after it is set runs from the day after the last
+// bill (nothing billed twice, no days skipped) to the day before that date, charged by the day.
+export const dueDayOf = (o: Owner) => o.dueFrom ? +o.dueFrom.slice(8) : o.possessionKnown ? +o.possession.slice(8) : 1;
 const planN = (o: Owner) => PLAN_MONTHS[o.plan || 'monthly'] || 1;
-const seriesMonth = (o: Owner) => o.possessionKnown ? o.possession.slice(0, 7) : S.goLive.slice(0, 7);
-/** The k-th due date (k = 0: the start of the series, the possession date itself). */
-export const dueK = (o: Owner, k: number) => k === 0 && o.possessionKnown ? o.possession : dayIn(addMonths(seriesMonth(o), k * planN(o)), dueDayOf(o));
+const seriesMonth = (o: Owner) => o.dueFrom ? addMonths(o.dueFrom.slice(0, 7), -planN(o)) : o.possessionKnown ? o.possession.slice(0, 7) : S.goLive.slice(0, 7);
+/** The k-th due date (k = 0: the start of the series, the possession date itself; with the customer's own schedule, k = 1 is its date). */
+export const dueK = (o: Owner, k: number) => k === 0 && o.possessionKnown && !o.dueFrom ? o.possession : dayIn(addMonths(seriesMonth(o), k * planN(o)), dueDayOf(o));
 export interface Slot { k: number; from: string; to: string; due: string; billOn: string; days: number; full: number }
 /** One billing period: the days it covers (cut at go-live and possession), its due date and the day its bill is made. */
 export function slotOf(o: Owner, k: number): Slot | null {
   const start = dueK(o, k - 1), due = dueK(o, k), to = addDays(due, -1);
   let from = start;
+  // The first period of a customer's own schedule reaches back to the first day not billed yet (charged by the day).
+  if (o.dueFrom && k === 1) { const lb = lastBilled(o), earliest = lb ? addDays(lb, 1) : o.firstBill && o.possessionKnown ? o.possession : S.goLive; if (earliest < from) from = earliest; }
   // Customers already on the office lists are charged from go-live (earlier months are in their opening balance);
   // possessions recorded in the CRM (firstBill set) from their possession date.
   if (!o.firstBill && S.goLive > from) from = S.goLive;
@@ -229,7 +234,7 @@ const billedSlot = (o: Owner, due: string) => keys().set.has(`${o.id}|${due}`);
  *  (and with it the due day) never bills the same days twice. */
 const lastBilled = (o: Owner) => keys().last.get(o.id) || null;
 /** The first period worth looking at: the one that reaches go-live. */
-const firstK = (o: Owner) => o.firstBill ? 1 : Math.max(1, Math.floor(monthsBetween(seriesMonth(o), S.goLive.slice(0, 7)) / planN(o)));
+const firstK = (o: Owner) => o.dueFrom || o.firstBill ? 1 : Math.max(1, Math.floor(monthsBetween(seriesMonth(o), S.goLive.slice(0, 7)) / planN(o)));
 /** Periods whose bill is due to be made on or before day d and isn't made yet (oldest first; catches up missed days). */
 export function slotsDue(o: Owner, d: string): Slot[] {
   if (o.status !== 'active' || o.exempt || o.possession > d) return [];
@@ -378,7 +383,7 @@ function createSlotBill(o: Owner, sl: Slot, d: string, withUtilities: boolean) {
   const total = Math.round(rateOf(o, sl.from) * n * frac);
   const gen = own ? 0 : Math.round(genFee(o, sl.from) * n * frac);
   const maint = total - gen, disc = discountFor(o, sl.from, total), cover = coverLabel(sl.from, sl.to);
-  const lines: BillLine[] = [{ kind: 'maintenance', label: `Maintenance, ${o.type}, ${cover}${part ? ` (${sl.days} of ${sl.full} days)` : ''}`, amount: maint }];
+  const lines: BillLine[] = [{ kind: 'maintenance', label: `Maintenance, ${o.type}, ${cover}${part ? ` (${sl.days} of ${sl.full} days)` : sl.days > sl.full ? ` (${sl.days} days)` : ''}`, amount: maint }];
   if (gen) lines.push({ kind: 'generator', label: `Generator charges, ${cover}`, amount: gen });
   if (disc) lines.push({ kind: 'discount', label: `Discount${o.discount?.kind === 'pct' ? ` (${o.discount.value}%)` : ''}`, amount: -disc });
   const id = 'BL-' + (2600 + nid('bill'));

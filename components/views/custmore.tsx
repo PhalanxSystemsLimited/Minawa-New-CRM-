@@ -43,7 +43,7 @@ export function customerActions(o: Owner, base: string) {
       { href: m('adjust'), icon: 'swap', label: 'Adjustment', sub: 'a charge on the next bill, or a credit / waiver', apv },
       { href: m('discount'), icon: 'percent', label: 'Discount', sub: 'a % or a fixed amount, optional end date', apv },
       ...(o.openingLeft > 0 ? [{ href: m('instal-3'), icon: 'list', label: o.instalments ? 'Change the instalment plan' : 'Instalment plan', sub: 'old arrears in parts, each with a due date', apv }] : []),
-      { href: m('due'), icon: 'clock', label: 'Due date for this customer', sub: 'their own day of the month', apv },
+      { href: m('due'), icon: 'clock', label: 'Due date for this customer', sub: 'next due date, then every 1, 6 or 12 months', apv },
       ...(hasGenerator() && mgr ? [genWait ? { off: 'Waiting for the Admin', icon: 'fuel', label: 'Generator change waiting', sub: 'the Admin approves or rejects it first' }
         : { href: m('generator'), icon: 'fuel', label: o.generator ? 'Remove generator charges' : 'Add generator charges', sub: 'from the next bill', apv }] : []),
       ...(role !== 'accountant' && (o.flagged || late) ? [{ href: m('discontinue'), icon: 'ban', label: o.flagged ? 'Resume maintenance' : 'Discontinue maintenance', sub: o.flagged ? 'services back on' : 'for dues long overdue', apv, danger: !o.flagged }] : []),

@@ -2,10 +2,10 @@
 // and for a past customer the day they left), what they were charged and paid, their payments, their bills and
 // every entry on their account from possession on, and the notes. Only this customer's account (a flat's earlier or
 // later customers have their own pages).
-import { cur, ownerById, accountsOf, balance, ownerStatus, sortedPayments, billsOf, unpaid, periodLabel, nextBillFor } from '@/lib/engine';
+import { cur, ownerById, accountsOf, balance, ownerStatus, sortedPayments, billsOf, unpaid, periodLabel, nextBillFor, nextSlotFor, dueDayOf } from '@/lib/engine';
 import { custId, cnicState, cnicNote } from '@/lib/people';
 import { PLAN_LABEL } from '@/lib/types';
-import { fd, fds, rs, t12 } from '@/lib/fmt';
+import { fd, fds, rs, t12, ord } from '@/lib/fmt';
 import { Go, A } from '@/components/client';
 import { projectPage } from '@/components/views/project';
 import { pill, viaHtml, rcpt, ownerHref } from '@/components/views/bits';
@@ -53,7 +53,7 @@ export default async function Customer({ params, searchParams }: { params: Promi
         <div className="card"><h3 data-hic="building" data-tone="blue">Flat and dates</h3>
           {kv([['Flat', <Go key="f" href={ownerHref(o)} className="link-btn">{o.apt}</Go>], ['Building', S.proj.name], ['Block · floor', [o.block && `Block ${o.block}`, o.floor].filter(Boolean).join(' · ') || '—'], ['Type', o.type],
             ['Possession', o.possessionKnown ? fd(o.possession) : 'not on file'], ...(past ? [['Left on', o.closedOn ? fd(o.closedOn) : '—'] as [string, React.ReactNode]] : []),
-            ['Billing plan', PLAN_LABEL[o.plan || 'monthly']], ['Status', pill(st)],
+            ['Billing plan', PLAN_LABEL[o.plan || 'monthly']], ...(!past && !o.exempt ? [['Due date', (() => { const sl = nextSlotFor(o); return `${sl ? `Next due ${fd(sl.due)}` : '—'} · ${o.dueFrom ? 'own date' : `the ${ord(dueDayOf(o))} (possession day)`}`; })()] as [string, React.ReactNode]] : []), ['Status', pill(st)],
             ...(!past && !o.exempt ? [['Next bill', fd(nextBillFor(o))] as [string, React.ReactNode]] : []),
             ...(o.meterIn ? [['Meter at possession', `${o.meterIn.reading}`] as [string, React.ReactNode]] : []), ...(o.meterOut ? [['Meter at leaving', `${o.meterOut.reading}`] as [string, React.ReactNode]] : []),
             ...(before.length ? [['Before them', <span key="b">{before.map(link)}</span>] as [string, React.ReactNode]] : [])])}

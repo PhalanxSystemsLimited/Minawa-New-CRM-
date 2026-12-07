@@ -29,7 +29,7 @@ export default async function Apartments({ searchParams }: { searchParams: Promi
   const st = sp.st === 'free' || sp.st === 'taken' ? sp.st : '', q = (sp.q || '').trim().toUpperCase();
   const states = await Promise.all(shownP.map(p => load(p.id, me)));
   const rows: Row[] = states.flatMap(s => use(s, () => flatList().map(f => ({ pid: s.project, pname: s.proj.name, f, cid: f.owner ? custId(f.owner) : '' }))));
-  const noPos = states.reduce((a, s) => a + s.owners.filter(o => o.status === 'active' && !o.possessionKnown).length, 0);
+  const noPos = states.reduce((a, s) => a + s.owners.filter(o => o.status === 'active' && !o.possessionKnown && !o.dueFrom).length, 0);
   const free = rows.filter(r => isFree(r.f)), occ = rows.filter(r => r.f.status === 'occupied'), booked = rows.filter(r => r.f.status === 'booked');
   const list = rows.filter(r => (!st || (st === 'free' ? isFree(r.f) : !isFree(r.f))) && (!q || `${r.f.apt} ${r.f.block} ${r.f.floor} ${r.f.type} ${r.pname} ${r.f.owner?.name || ''} ${r.cid}`.toUpperCase().includes(q)));
   const shown = shownOf(sp.n, list.length), page = list.slice(0, shown);

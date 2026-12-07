@@ -30,3 +30,13 @@
 @media (max-width:767px){#modal .m-body .tbl-wrap{margin-left:-18px;margin-right:-18px;padding-left:18px;padding-right:18px}}
 /* When a required field is missing, the browser scrolls the window to it: leave room for the window's title bar. */
 #modal input,#modal select,#modal textarea,#modal .ph-check{scroll-margin-top:110px}
+/* Due date window (7 Dec 2026): the schedule preview. */
+.du-prev{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--surface-2,#F6F5F1)}
+.du-prev.muted{font-size:13px}
+.du-h{font-size:10.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.du-tbl{width:100%;border-collapse:collapse;font-size:13px}
+.du-tbl th{text-align:left;font-size:11px;font-weight:700;color:var(--muted);padding:4px 8px 6px 0;border-bottom:1px solid var(--line)}
+.du-tbl td{padding:6px 8px 6px 0;border-bottom:1px solid var(--line);white-space:nowrap}
+.du-tbl tr:last-child td{border-bottom:0}
+html[data-theme=dark] .du-prev{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.1)}
+@media (max-width:640px){.du-tbl th:nth-child(4),.du-tbl td:nth-child(4){display:none}}

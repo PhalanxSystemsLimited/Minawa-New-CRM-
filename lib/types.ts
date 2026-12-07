@@ -96,6 +96,9 @@ export interface Owner {
   instalments?: InstalmentPlan | null;
   /** Their own due day (day of the month after the bill), approved by an Admin; null = the project's rule. */
   dueDay?: number | null;
+  /** 7 Dec 2026: the customer's own schedule: a due date (the next one when it was set); further due dates follow every
+   *  plan period (1, 3, 6 or 12 months) from it, instead of from the possession date. */
+  dueFrom?: ISODate | null;
   floor: string;            // e.g. LGF, GF (Oakwood); empty where the sheet has none
   /** 21 Nov 2026: the customer's ID (building code + number, e.g. CC-00012) and their CNIC details. */
   customerId?: string | null; cnic?: string | null; cnicExpiry?: ISODate | null; cnicAddress?: string | null;
