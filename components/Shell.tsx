@@ -68,7 +68,7 @@ export function Topbar({ todo, firstTodo, bell, roleLabel, initials, name, defau
       <QuickActions projects={projects} pid={path.startsWith('/p/') ? path.split('/')[2] : null} role={roleLabel} />
       <Go href={bell?.href || (firstTodo ? `/p/${firstTodo}/todo` : `/p/${pid}/todo`)} className={'icon-btn bell-btn' + (todo ? ' has' : '')} title={bell?.label || 'To do'} ariaLabel={`${bell?.label || 'To do'}${todo ? `, ${todo} waiting` : ''}`}><Bell />{todo ? <span className="dot-n" key={todo}>{todo}</span> : null}</Go>
       <details className="more me-menu"><summary className="me"><span className="me-av">{initials}</span><div className="me-t"><div className="me-n">{roleLabel}</div><div className="me-r">Minawa Group</div></div></summary>
-        <div className="menu menu-r"><div className="menu-who"><b>{name}</b><span>{roleLabel}</span></div><SoundToggle /><form action={signOut}><button type="submit">Sign out</button></form></div>
+        <div className="menu menu-r"><div className="menu-who"><b>{name}</b><span>{roleLabel}</span></div><SoundToggle /><FastToggle /><form action={signOut}><button type="submit">Sign out</button></form></div>
       </details>
     </div>
   );
@@ -149,7 +149,7 @@ export function ThemeSwitch() {
     const h = document.documentElement;
     const apply = () => { if (next === 'light') delete h.dataset.theme; else h.dataset.theme = next; };
     const vt = (document as unknown as { startViewTransition?: (f: () => void) => { finished: Promise<void> } }).startViewTransition;
-    if (vt && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (vt && !('fast' in h.dataset) && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       const r = (e?.currentTarget as HTMLElement | undefined)?.getBoundingClientRect();
       h.style.setProperty('--vt-x', `${r ? r.left + r.width / 2 : innerWidth - 300}px`); h.style.setProperty('--vt-y', `${r ? r.top + r.height / 2 : 50}px`);
       h.classList.add('vt-theme');
@@ -168,6 +168,21 @@ export function SoundToggle() {
   useEffect(() => { try { setOn(localStorage.getItem('minawa.sound') !== 'off'); } catch { /* private mode */ } }, []);
   const flip = () => { const v = !on; setOn(v); try { localStorage.setItem('minawa.sound', v ? 'on' : 'off'); } catch { /* private mode */ } };
   return <button type="button" className="menu-link" onClick={flip} aria-pressed={on}>Notification sound: {on ? 'on' : 'off'}</button>;
+}
+
+/** Fast mode (7 Dec 2026), for this browser: on by itself on slower computers until someone turns it on or off here. It stops looping animations
+ *  and blurred glass (styles/minawa-fast.css); nothing else changes. Kept in a cookie read before the page paints. */
+export function FastToggle() {
+  const [mode, setMode] = useState<'auto' | 'on' | 'off'>('auto'), [active, setActive] = useState(false);
+  useEffect(() => { const m = document.cookie.match(/(?:^|; )minawa-fast=(on|off)/); setMode(m ? m[1] as 'on' | 'off' : 'auto'); setActive('fast' in document.documentElement.dataset); }, []);
+  const flip = () => {
+    const on = !active, next = on ? 'on' : 'off', h = document.documentElement;   // a choice made here replaces the automatic one
+    document.cookie = `minawa-fast=${next};path=/;max-age=31536000;samesite=lax`;
+    if (on) h.dataset.fast = next; else delete h.dataset.fast;
+    setMode(next); setActive(on);
+  };
+  return <button type="button" className="menu-link" onClick={flip} aria-pressed={active} title="Stops looping animations and blurred glass, for slower computers">
+    Fast mode: {active ? 'on' : 'off'}{mode === 'auto' ? ' (automatic)' : ''}</button>;
 }
 
 /** The building manager's bell (26 Nov 2026): how many payment requests are waiting for him; it rings when a new one

@@ -1,0 +1,24 @@
+/* ================= Fast mode (7 Dec 2026) =================
+   For slower computers (4 GB of memory or 4 processor threads or fewer, found automatically) or when switched on in the
+   account menu. Everything works and looks the same, but nothing keeps moving in a loop and nothing is drawn as
+   blurred glass, which are the two things that make a weak computer's screen redraw all the time.
+   html[data-fast] is set before the page paints (app/layout.tsx). */
+
+/* No blurred glass: the same see-through colours, drawn without the blur of what is behind them. */
+html[data-fast] *, html[data-fast] *::before, html[data-fast] *::after { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+/* Animations play once instead of looping (icons still move once on hover and on arrival). */
+html[data-fast] *, html[data-fast] *::before, html[data-fast] *::after { animation-iteration-count: 1 !important; }
+/* …except "please wait" signs, which must keep moving while something loads. */
+html[data-fast] .nav-veil.run .pg-load-mark, html[data-fast] .nav-veil.run .pg-load-bar i, html[data-fast] .sk::after,
+html[data-fast] .signin-page .signin-btn[disabled] { animation-iteration-count: infinite !important; }
+/* The slow colour drift behind the money card stays still. */
+html[data-fast] .lv-aurora .a1, html[data-fast] .lv-aurora .a2, html[data-fast] .lv-aurora .a3,
+html[data-fast] .lv-money::before, html[data-fast] .lv-money::after { animation: none !important; }
+/* The soft colour wash behind the page scrolls with it, so scrolling needs no full redraw. */
+html[data-fast] body { background-attachment: scroll !important; }
+/* Bars that content scrolls under are a little less see-through without the blur. */
+html[data-fast]:not([data-theme]) .top { background: rgba(255,255,255,.95) !important; }
+html[data-fast][data-theme=dark] .top { background: color-mix(in srgb, var(--bg) 96%, transparent) !important; }
+html[data-fast]:not([data-theme]) .m-back { background-color: rgba(15,23,42,.5); }
+/* No animated page swap when changing the theme. */
+html[data-fast]::view-transition-old(root), html[data-fast]::view-transition-new(root) { animation: none !important; }

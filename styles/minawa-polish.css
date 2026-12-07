@@ -18,9 +18,6 @@
 :root[data-theme=dark]{--px-ink:#F3F4F6; --px-card:#17181B; --px-line:#2A2D33; --px-soft:#1E2024; --px-mute:#9AA3AF;
   --sky-ink:rgba(255,255,255,.045); --sky-ink-2:rgba(217,93,57,.14);
   --il-s:#24262B; --il-s2:#1B1D21; --il-l:#4A4F58; --il-w:#3A3E46; --il-sh:rgba(0,0,0,.45); --il-sp:#F0896A; --il-d:#30343B}
-:root[data-theme=frost]{--px-ink:#fff; --px-card:rgba(255,255,255,.14); --px-line:rgba(255,255,255,.24); --px-soft:rgba(255,255,255,.1); --px-mute:rgba(240,246,244,.78);
-  --sky-ink:rgba(12,22,38,.34); --sky-ink-2:rgba(12,22,38,.2);
-  --il-s:rgba(255,255,255,.3); --il-s2:rgba(255,255,255,.16); --il-l:rgba(255,255,255,.6); --il-w:rgba(255,255,255,.42); --il-sh:rgba(6,14,28,.3); --il-sp:#FFD0BD; --il-d:rgba(255,255,255,.4)}
 
 /* ---------- tones: --ta solid, --tb its lighter partner, --ts a soft wash, --ti the icon ink ---------- */
 :is(.ic-tile,.ph-ic,.kpi-ic,.bc,.dn,.sb-bar > span,.sb-i > i,[data-tone]).t-rust,[data-tone=rust]{--ta:#D95D39;--tb:#F39A6B;--ts:rgba(217,93,57,.13);--ti:#C44E2C}
@@ -222,7 +219,6 @@ input:not([type=checkbox]):not([type=radio]):focus,select:focus,textarea:focus{b
 .allclear:not(.il-card){position:relative}
 .allclear:not(.il-card)::before{content:"";display:block;width:64px;height:64px;margin:0 auto 12px;border-radius:20px;background:var(--rust-soft);border:1px solid var(--rust-line);animation:pxIcIn .7s var(--e-spring) both}
 .allclear:not(.il-card)::after{content:"";position:absolute;left:50%;top:59px;width:26px;height:26px;margin-left:-13px;background:var(--rust);-webkit-mask:var(--i-info) center/contain no-repeat;mask:var(--i-info) center/contain no-repeat}
-html[data-theme=frost] .allclear:not(.il-card)::before{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.35)}html[data-theme=frost] .allclear:not(.il-card)::after{background:#fff}
 /* plain "nothing here" lines get a small sign in front */
 p.empty{position:relative;display:flex;align-items:center;gap:12px;min-height:40px;padding:8px 0 8px 50px}
 p.empty::before{content:"";position:absolute;left:0;top:50%;width:38px;height:38px;margin-top:-19px;border-radius:12px;background:var(--px-soft);border:1px dashed var(--px-line)}
@@ -238,8 +234,6 @@ td > p.empty,.cell-sub.empty{padding-left:0}td > p.empty::before,td > p.empty::a
 .ba .ba-g{stroke:color-mix(in srgb,var(--ba-c,var(--rust)) 40%,transparent);stroke-width:1.4;stroke-linecap:round;fill:none}
 .ba .ba-l{fill:none;stroke:color-mix(in srgb,var(--ba-c,var(--rust)) 55%,transparent);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
 .ba .ba-dot{fill:var(--ba-c,var(--rust))}
-html[data-theme=frost] .ba .ba-b1{fill:rgba(255,255,255,.2);stroke:rgba(255,255,255,.5)}html[data-theme=frost] .ba .ba-b2{fill:rgba(255,255,255,.1);stroke:rgba(255,255,255,.38)}
-html[data-theme=frost] .ba .ba-off{fill:rgba(255,255,255,.28)}html[data-theme=frost] .ba .ba-on{fill:#FFD9A8;opacity:1}html[data-theme=frost] .ba .ba-g,html[data-theme=frost] .ba .ba-l{stroke:rgba(255,255,255,.5)}
 @keyframes baLight{0%,100%{opacity:.85}50%{opacity:.35}}
 .bs-card:hover .ba .ba-on:nth-of-type(3n),.ph-art:hover .ba-on:nth-of-type(3n){animation:baLight 1.8s ease-in-out infinite}
 .bs-card:hover .ba .ba-on:nth-of-type(3n+1){animation:baLight 2.4s ease-in-out .4s infinite}
@@ -287,7 +281,6 @@ html[data-theme] .bs-v.good{color:var(--good)}html[data-theme] .bs-v.warn{color:
 .bc-grid span{position:relative;border-top:1px dashed var(--px-line);height:0}
 .bc-grid span:last-child{border-top-style:solid}
 .bc-grid i{position:absolute;right:0;top:-8px;font-style:normal;font-size:10px;font-weight:700;color:var(--px-mute);background:var(--px-card);padding:0 0 0 6px;border-radius:4px}
-html[data-theme=frost] .bc-grid i{background:transparent}
 .bc-bars{position:relative;display:flex;align-items:flex-end;gap:clamp(2px,.6vw,8px);height:calc(var(--bc-h) + 22px);padding-right:64px}
 .bc-col{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:5px;position:relative}
 .bc-col > i{font-style:normal;font-size:10px;font-weight:700;color:var(--px-mute);line-height:17px;height:17px;white-space:nowrap}
@@ -347,7 +340,6 @@ html[data-theme] .bc-bar b{background:#fff;color:#0F172A}
 .foot-note::before{content:"";position:absolute;left:0;right:0;top:0;height:74px;background:linear-gradient(180deg,var(--sky-ink-2),var(--sky-ink));
   -webkit-mask:var(--skyline) repeat-x center bottom/auto 100%;mask:var(--skyline) repeat-x center bottom/auto 100%}
 .foot-note::after{content:"";position:absolute;left:0;right:0;top:74px;height:1px;background:linear-gradient(90deg,transparent,var(--px-line) 15%,var(--px-line) 85%,transparent)}
-html[data-theme=frost] .foot-note{padding-top:0!important}html[data-theme=frost] .foot-note::before,html[data-theme=frost] .foot-note::after{display:none}
 @media (max-width:900px){.foot-note{padding-top:66px!important}.foot-note::before{height:54px}.foot-note::after{top:54px}}
 /* Light: warmer, calmer glows */
 .lv-aurora .a1{background:radial-gradient(circle,rgba(217,93,57,.17),rgba(217,93,57,0) 62%)}
@@ -360,38 +352,9 @@ html[data-theme=dark] .lv-aurora .a2{background:radial-gradient(circle,rgba(79,7
 html[data-theme=dark] .lv-aurora .a3{background:radial-gradient(circle,rgba(13,148,136,.09),transparent 62%)}
 /* Frost: the misty-forest photo, brightened (public/themes/frost-mist.jpg, made from frost.jpg), with clearer glass: a neutral
    grey-white pane instead of a tinted one, a brighter edge and a softer shadow, so the photo stays visible */
-html[data-theme=frost],html[data-theme=frost] body{background:#7E8F8B url('/themes/frost-mist.jpg') center/cover fixed no-repeat!important}
-@media screen and (min-width:901px){html[data-theme=frost] body:has(> .app){background:#7E8F8B url('/themes/frost-mist.jpg') center/cover fixed no-repeat!important}}
-html[data-theme=frost] body::after{background:linear-gradient(180deg,rgba(14,24,22,.1),rgba(14,24,22,.16) 55%,rgba(10,18,16,.3))}
-html[data-theme=frost] .card,html[data-theme=frost] .stat,html[data-theme=frost] .kpi,html[data-theme=frost] .pcard,html[data-theme=frost] .proj-tabs,html[data-theme=frost] .offp,
-html[data-theme=frost] .lv-needs .lv-need,html[data-theme=frost] .lv-money,html[data-theme=frost] .callout,html[data-theme=frost] .strip{
-  background:linear-gradient(155deg,rgba(255,255,255,.24),rgba(255,255,255,.09) 60%),rgba(66,80,77,.4)!important;border:1px solid rgba(255,255,255,.34)!important;
-  -webkit-backdrop-filter:blur(26px) saturate(1.15)!important;backdrop-filter:blur(26px) saturate(1.15)!important;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 0 0 1px rgba(255,255,255,.04),0 22px 46px -26px rgba(8,16,14,.55)!important}
-html[data-theme=frost] .lv-kpi,html[data-theme=frost] .lv-next,html[data-theme=frost] .lv-pre > div,html[data-theme=frost] .lv-mini-cycle span{background:rgba(255,255,255,.13)!important;border-color:rgba(255,255,255,.28)!important}
-html[data-theme=frost] .side{background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,.07)),rgba(66,80,77,.38)!important;-webkit-backdrop-filter:blur(28px) saturate(1.15);backdrop-filter:blur(28px) saturate(1.15);border-right:1px solid rgba(255,255,255,.26)!important}
-html[data-theme=frost] .top{background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.07)),rgba(92,104,101,.2)!important;-webkit-backdrop-filter:blur(24px) saturate(1.15);backdrop-filter:blur(24px) saturate(1.15);border-bottom-color:rgba(255,255,255,.24)!important}
-@media (max-width:900px){html[data-theme=frost] .side{background:rgba(58,70,67,.92)!important}}
-@media screen and (min-width:901px){html[data-theme=frost] .app{box-shadow:0 0 0 1px rgba(255,255,255,.3),0 30px 80px -24px rgba(0,0,0,.55)}}
-html[data-theme=frost] .tbl-wrap thead th{background:rgba(255,255,255,.14)!important}
 /* words stay easy to read on the lighter glass */
-:root[data-theme=frost]{--muted:rgba(255,255,255,.9);--label:rgba(255,255,255,.92)}
-html[data-theme=frost] .lv-money :is(small,.s,.l),html[data-theme=frost] .lv-money-rt span,html[data-theme=frost] .lv-stack-k span,html[data-theme=frost] .lv-mini-cycle span,
-html[data-theme=frost] .lv-need-s,html[data-theme=frost] .cell-sub,html[data-theme=frost] .muted,html[data-theme=frost] .card h3 small,html[data-theme=frost] .bs-l,html[data-theme=frost] .bs-v small,
-html[data-theme=frost] .strip-t span{color:rgba(255,255,255,.9)!important}
-html[data-theme=frost] .lv-kpi.hl :is(.l,.s){color:#FFE3D6!important}
-html[data-theme=frost] .side-i{color:rgba(255,255,255,.94)}html[data-theme=frost] .side-i .ico{color:rgba(255,255,255,.8)}html[data-theme=frost] .side-i.grp .ico:first-child{color:#FFB59B}
-html[data-theme=frost] main,html[data-theme=frost] .side{text-shadow:0 1px 2px rgba(10,18,16,.28)}
-html[data-theme=frost] main :is(.btn,.tag,input,select,textarea,.dot-n,.side-b,.chip-t,.lv-cal,.doc,.doc *,.m-card,.m-card *){text-shadow:none}
 /* ---------- Dark and Frost: the new pieces ---------- */
 html[data-theme] .kpi > .v{color:#fff}
-html[data-theme=frost] .ph-ic{box-shadow:0 14px 26px -14px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.5)}
-html[data-theme=frost] .il .il-a{fill:#FF9A75}html[data-theme=frost] .il .il-acc-l{stroke:#FF9A75}
-html[data-theme=frost] .bs-top{background:linear-gradient(160deg,rgba(255,255,255,.14),transparent 75%)}
-html[data-theme=frost] .bs-top .bs-name a:hover{color:#FFD0BD}
-html[data-theme=frost] .dn-bg{stroke:rgba(255,255,255,.24)}html[data-theme=frost] .dn-fg{stroke:var(--tb)}
-html[data-theme=frost] .age > div,html[data-theme=frost] .sb-bar{background:rgba(255,255,255,.12)}
-html[data-theme=frost] p.empty::before{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.35)}html[data-theme=frost] p.empty::after{background:#fff}
 html[data-theme=dark] .side-sub .side-p::before{background:#3A3D44}
 
 /* ---------- theme change: the new theme spreads out from the switch ---------- */
@@ -443,9 +406,6 @@ html.vt-theme::view-transition-new(root){z-index:2;animation:vtSweep .8s cubic-b
 .si-apv .si-ic svg path{stroke-dasharray:none}
 .si-apv:hover .si-ic svg path{animation:none}
 .si-apv:hover .si-ic svg path:last-child{stroke-dasharray:16;animation:lvTick 1.2s var(--lv-ease) infinite}
-html[data-theme=frost] .tbl-wrap td,html[data-theme=frost] .list .li .a{color:rgba(255,255,255,.96)}
-html[data-theme=frost] .tag.good{background:rgba(34,120,74,.5);color:#D9FBE5}html[data-theme=frost] .tag.warn{background:rgba(150,96,10,.5);color:#FFEFC2}
-html[data-theme=frost] .tag.bad{background:rgba(160,40,34,.5);color:#FFE1DE}html[data-theme=frost] .tag.info{background:rgba(37,84,170,.5);color:#DCE9FF}
 
 /* ================= Colour pass (update 103) =================
    Every figure box, card and page heading carries its own colour by default (not only on hover), in all three themes,
@@ -465,10 +425,8 @@ html[data-theme] :is(.proj-head:has(> .ph-ic),.card[data-bar]){--ti:var(--tb)}
 .kpi-ic .ico,.ic-tile .ico{filter:drop-shadow(0 1px 2px rgba(0,0,0,.22))}
 .kpi:has(> .kpi-ic) > .l{color:color-mix(in srgb,var(--kt) 82%,#0F172A)}
 html[data-theme=dark] .kpi:has(> .kpi-ic) > .l{color:color-mix(in srgb,var(--kt) 55%,#fff)}
-html[data-theme=frost] .kpi:has(> .kpi-ic) > .l{color:color-mix(in srgb,var(--kt) 34%,#fff)!important}
 .kpi:has(> .kpi-ic)::after{opacity:.75;transform:scaleX(.34);height:4px}
 .kpi:has(> .kpi-ic){background-image:radial-gradient(150px 110px at 100% 0,color-mix(in srgb,var(--kt) 11%,transparent),transparent 72%)}
-html[data-theme=frost] .kpi:has(> .kpi-ic){border-color:color-mix(in srgb,var(--kt) 40%,rgba(255,255,255,.4))!important}
 @keyframes kiWiggle{0%,100%{transform:none}25%{transform:rotate(-14deg) scale(1.18)}55%{transform:rotate(9deg) scale(1.1)}80%{transform:rotate(-4deg)}}
 @media (hover:hover){
   .kpi:hover > .kpi-ic{transform:translateY(-2px) scale(1.12) rotate(-5deg);box-shadow:0 14px 22px -8px var(--ta),inset 0 1px 0 rgba(255,255,255,.5)}
@@ -493,9 +451,7 @@ h3[data-hic]:not([data-hic=""])::after{content:"";position:absolute;left:7px;top
 .card[data-bar]::before{content:"";position:absolute;z-index:-1;inset:0 0 auto 0;height:var(--hb,68px);border-radius:inherit;border-bottom-left-radius:0;border-bottom-right-radius:0;pointer-events:none;
   background:linear-gradient(90deg,var(--ta,var(--rust)),var(--tb,#F39A6B)) top/100% 3px no-repeat,#F7F6F2;border-bottom:1px solid #E6E4DD}
 html[data-theme=dark] .card[data-bar]::before{background:linear-gradient(90deg,var(--ta,var(--rust)),var(--tb,#F39A6B)) top/100% 3px no-repeat,#1F2126;border-bottom-color:#2F3238}
-html[data-theme=frost] .card[data-bar]::before{background:linear-gradient(90deg,var(--ta,var(--rust)),var(--tb,#F39A6B)) top/100% 3px no-repeat,rgba(34,46,43,.42);border-bottom-color:rgba(255,255,255,.26)}
 .card[data-bar] > [data-barrow]{margin-bottom:calc(var(--hg,22px) + 16px)}
-html[data-theme=frost] .card[data-bar] > [data-barrow] :is(small,.muted){color:rgba(255,255,255,.9)}
 
 /* page heading: a title bar in the page's colour */
 .proj-head:has(> .ph-ic){padding:13px 20px 13px 13px;border-radius:22px;border:1px solid color-mix(in srgb,var(--ta) 24%,var(--px-line));
@@ -505,22 +461,12 @@ html[data-theme=frost] .card[data-bar] > [data-barrow] :is(small,.muted){color:r
 .proj-head:has(> .ph-ic) .proj-title{color:color-mix(in srgb,var(--ti) 34%,#0F172A)}
 html[data-theme=dark] .proj-head:has(> .ph-ic){background:linear-gradient(100deg,color-mix(in srgb,var(--ta) 36%,#17181B),#17181B 66%);border-color:color-mix(in srgb,var(--ta) 40%,#2A2D33)}
 html[data-theme=dark] .proj-head:has(> .ph-ic) .proj-title{color:color-mix(in srgb,var(--tb) 26%,#fff)}
-html[data-theme=frost] .proj-head:has(> .ph-ic){background:linear-gradient(100deg,color-mix(in srgb,var(--ta) 52%,transparent),rgba(255,255,255,.1) 62%),rgba(66,80,77,.44);border-color:color-mix(in srgb,var(--tb) 45%,rgba(255,255,255,.4));
-  -webkit-backdrop-filter:blur(26px) saturate(1.15);backdrop-filter:blur(26px) saturate(1.15);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 22px 46px -26px rgba(8,16,14,.55)}
-html[data-theme=frost] .proj-head:has(> .ph-ic) .proj-title{color:#fff!important}
-html[data-theme=frost] .proj-head:has(> .ph-ic) .eyebrow-b{color:color-mix(in srgb,var(--tb) 40%,#fff)!important}
-html[data-theme=frost] .ph-ic{box-shadow:0 14px 26px -14px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.5),0 0 0 1px rgba(255,255,255,.3)}
 @media (max-width:767px){.proj-head:has(> .ph-ic){padding:10px 14px 10px 10px;border-radius:18px}}
 
 /* Frost: the small pieces get their colour back too */
-html[data-theme=frost] .lv-lbl::before{box-shadow:0 0 0 3px rgba(255,255,255,.3)}
-:root[data-theme=frost]{--il-s:rgba(255,255,255,.82);--il-s2:rgba(255,255,255,.55);--il-l:rgba(255,255,255,.95);--il-w:rgba(120,134,131,.7);--il-d:rgba(120,134,131,.6)}
-html[data-theme=frost] .il .il-a{fill:var(--rust)}html[data-theme=frost] .il .il-acc-l{stroke:var(--rust)}
-html[data-theme=frost] .age > div{background:rgba(255,255,255,.14)}
 /* the month box matches the other boxes in every theme */
 .form-row input[type=month]{width:158px;padding:8px 10px;border:1px solid var(--line-strong);border-radius:10px;background:var(--surface);color:var(--fg);font:inherit;font-size:14px}
 html[data-theme=dark] .form-row input[type=month]{background:#141518;border-color:#2F3238;color:#E8EAED;color-scheme:dark}
-html[data-theme=frost] .form-row input[type=month],html[data-theme=frost] .form-row input[type=search]{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.3);color:#fff;color-scheme:dark}
 @media print{.card[data-bar]::before{display:none!important}.card[data-bar] > [data-barrow]{margin-bottom:14px}.proj-head:has(> .ph-ic){background:none!important;border:0!important;box-shadow:none!important;padding:0!important}}
 
 /* ---------- Receipts to send (update 105): the building manager's most urgent list ---------- */
@@ -583,13 +529,10 @@ html[data-theme=frost] .form-row input[type=month],html[data-theme=frost] .form-
 .vb-bal{white-space:nowrap;font-weight:700;font-size:13px}
 .vb-li .tag{margin-left:6px}
 @media (max-width:640px){.vb-li{flex-wrap:wrap}.vb-li .t{flex:1 1 70%}}
-html[data-theme=frost] .sc-from select{background:rgba(255,255,255,.16);color:#fff;border-color:rgba(255,255,255,.35)}
-html[data-theme=frost] .sc-from select option{color:#0F172A}
 .vb-list .li.vb-all{justify-content:flex-start;gap:8px}
 .wa-nums-cell .wa-ico.inl{width:13px;height:13px;color:#25D366;vertical-align:-2px}
 .wa-nums-cell small{color:var(--px-mute);font-weight:600}
 .sc-from-u b,.sc-from-u .num{white-space:nowrap}
-html[data-theme=frost] .sc-from-l,html[data-theme=frost] .sc-from-plan{color:rgba(255,255,255,.9)}
 @media (max-width:640px){.vb-card > .card-row{flex-wrap:wrap;gap:10px}.vb-card > .card-row > h3{flex:1 1 100%}.vb-card > .card-row > h3 > small{margin-left:0}.sc-from-u{flex-wrap:wrap}}
 @media (max-width:640px){html .card.vb-card > .card-row > h3[data-hic]{flex-wrap:wrap;row-gap:2px}html .card.vb-card > .card-row > h3[data-hic] > small{flex-basis:100%;margin-left:0}}
 
@@ -629,7 +572,6 @@ html[data-theme=frost] .sc-from-l,html[data-theme=frost] .sc-from-plan{color:rgb
 .el-tbl td.r .btn + div,.el-tbl td.r form{margin-top:4px}
 .el-photos{display:flex;flex-wrap:wrap;gap:6px}
 @media (max-width:640px){.el-search input{min-width:0;width:100%}.el-search{flex:1 1 100%}}
-html[data-theme=frost] .el-search input{background:rgba(255,255,255,.16);color:#fff;border-color:rgba(255,255,255,.35)}
 
 /* ---- Update 109 (21 Nov 2026): amount checks ---- */
 .amt-guard:empty{display:none}
@@ -704,7 +646,6 @@ html[data-theme]:root .doc :is(b,strong){color:inherit}
 .cam-wait{position:absolute;color:#fff;font-size:14px;padding:0 20px;text-align:center}
 .cam-acts{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .cam-shot{min-width:130px}
-html[data-theme=frost] .cam-card{background:rgba(40,46,48,.92);color:#fff}
 
 /* ---- Update 117 (21 Nov 2026): plain links in a More menu look like the other menu items ---- */
 .menu > a:not(.btn){display:block;border:0;background:transparent;text-align:left;padding:9px 12px;border-radius:9px;font-weight:500;font-size:13.5px;line-height:1.4;color:var(--fg);text-decoration:none}
@@ -826,7 +767,6 @@ tr.apt-free td:nth-child(2) b{color:color-mix(in srgb,#B45309 70%,var(--ink,#000
    on hover they fill evenly in the accent (no fixed peach sweep, never half-filled). Badges use the accent too. */
 :root{--btn-t-bg:color-mix(in srgb,var(--accent) 8%,var(--surface,#fff));--btn-t-line:color-mix(in srgb,var(--accent) 28%,var(--line-strong,#d0d3cb));--btn-t-ink:var(--accent-dark,var(--accent))}
 :root[data-theme=dark]{--btn-t-bg:color-mix(in srgb,var(--accent) 14%,var(--surface,#17181B));--btn-t-line:color-mix(in srgb,var(--accent) 40%,transparent);--btn-t-ink:color-mix(in srgb,var(--accent) 62%,#fff)}
-:root[data-theme=frost]{--btn-t-bg:color-mix(in srgb,var(--accent) 22%,rgba(255,255,255,.1));--btn-t-line:rgba(255,255,255,.34);--btn-t-ink:#fff}
 html .btn:not(.primary):not(.wa):not(.neon):not(.danger):not(.ghost):not(.apv-send),html[data-theme] .btn:not(.primary):not(.wa):not(.neon):not(.danger):not(.ghost):not(.apv-send){background:var(--btn-t-bg);border-color:var(--btn-t-line);color:var(--btn-t-ink);transition:background .2s,border-color .2s,color .2s,box-shadow .2s,transform .2s}
 html .btn:not(.primary):not(.wa):not(.neon):not(.danger):not(.ghost):not(.apv-send) svg,html[data-theme] .btn:not(.primary):not(.wa):not(.neon):not(.danger):not(.ghost):not(.apv-send) svg{color:currentColor}
 html .btn:not(.primary):not(.wa):not(.neon):not(.danger):not(.ghost):not(.apv-send)::before,html[data-theme] .btn:not(.primary):not(.wa):not(.neon):not(.danger):not(.ghost):not(.apv-send)::before{display:none}
@@ -839,7 +779,7 @@ html .tab-b,html[data-theme] .tab-b,html .proj-tabs button[aria-current="page"] 
 .seg-tab{display:inline-flex;align-items:center;gap:7px;padding:9px 16px;border-radius:10px;border:0;background:transparent;color:var(--muted);font-weight:700;font-size:13.5px;cursor:pointer;transition:background .2s,color .2s}
 .seg-tab:hover{color:var(--accent-dark,var(--accent));background:color-mix(in srgb,var(--accent) 8%,transparent)}
 .seg-tab[aria-current="true"]{background:var(--accent);color:var(--accent-ink,#fff)}
-:root[data-theme=dark] .seg-tab:hover,:root[data-theme=frost] .seg-tab:hover{color:#fff}
+:root[data-theme=dark] .seg-tab:hover{color:#fff}
 .el-acts{display:flex;gap:6px;align-items:center;justify-content:flex-end;flex-wrap:wrap}
 @media (max-width:640px){.seg-tabs{width:100%}.seg-tab{flex:1;justify-content:center}}
 /* Tables: the hover lift (a row grows a little) never makes a scroll bar appear (update 126). The wrapper scrolls
@@ -870,9 +810,8 @@ html .tab-b,html[data-theme] .tab-b,html .proj-tabs button[aria-current="page"] 
 .cm-t small{font-size:11.5px;color:var(--muted);line-height:1.35}
 .cm-apv{font-size:10px;font-weight:700;letter-spacing:.04em;padding:2px 7px;border-radius:20px;background:color-mix(in srgb,var(--warn,#955800) 14%,transparent);color:var(--warn,#955800);white-space:nowrap}
 .cm-group form{margin:0}
-:root[data-theme=dark] .cm-ic,:root[data-theme=frost] .cm-ic{color:#fff}
-:root[data-theme=dark] .cm-h,:root[data-theme=frost] .cm-h{color:color-mix(in srgb,var(--accent) 60%,#fff)}
-:root[data-theme=frost] .cm-menu{background:rgba(30,40,40,.92)!important}
+:root[data-theme=dark] .cm-ic{color:#fff}
+:root[data-theme=dark] .cm-h{color:color-mix(in srgb,var(--accent) 60%,#fff)}
 @media (max-width:767px){
   .cm-menu{grid-template-columns:1fr;width:auto}
   main details.cm-more[open] > .cm-menu{display:grid;padding:10px!important}
@@ -1020,9 +959,9 @@ details.cm-more[open] .cm-group{animation:cmIn .32s cubic-bezier(.2,.8,.2,1) bot
 details.cm-more[open] .cm-group:nth-child(2){animation-delay:.04s}details.cm-more[open] .cm-group:nth-child(3){animation-delay:.08s}
 details.cm-more[open] .cm-group:nth-child(4){animation-delay:.12s}details.cm-more[open] .cm-group:nth-child(5){animation-delay:.16s}
 /* Dark themes: lighter colours on the dark menu. */
-:root[data-theme=dark] .cm-item .cm-ic[data-tone],:root[data-theme=frost] .cm-item .cm-ic[data-tone]{background:color-mix(in srgb,var(--tc) 24%,transparent);color:color-mix(in srgb,var(--tc) 55%,#fff)}
-:root[data-theme=dark] .cm-item:hover:not([disabled]) .cm-ic[data-tone],:root[data-theme=frost] .cm-item:hover:not([disabled]) .cm-ic[data-tone]{background:var(--tc);color:#fff}
-:root[data-theme=dark] .cm-item:hover:not([disabled]) .cm-t b,:root[data-theme=frost] .cm-item:hover:not([disabled]) .cm-t b{color:color-mix(in srgb,var(--tc) 45%,#fff)}
+:root[data-theme=dark] .cm-item .cm-ic[data-tone]{background:color-mix(in srgb,var(--tc) 24%,transparent);color:color-mix(in srgb,var(--tc) 55%,#fff)}
+:root[data-theme=dark] .cm-item:hover:not([disabled]) .cm-ic[data-tone]{background:var(--tc);color:#fff}
+:root[data-theme=dark] .cm-item:hover:not([disabled]) .cm-t b{color:color-mix(in srgb,var(--tc) 45%,#fff)}
 @media (prefers-reduced-motion:reduce){.cm-item,.cm-item .cm-ic[data-tone],.cm-item .cm-ic[data-tone] svg,details.cm-more[open] .cm-group{animation:none!important;transition:none!important}
   .cm-item:hover:not([disabled]),.cm-item:hover:not([disabled]) .cm-ic[data-tone]{transform:none!important}}
 /* Add payment: the months the payment is for (26 Nov 2026). */
@@ -1040,7 +979,6 @@ main > #modal,#main > #modal{animation:none!important;opacity:1!important;transf
 /* ---------- Building manager's home, fuller (26 Nov 2026): greeting, ring, coloured tiles, today, latest entries,
    filters; themes (Light / Dark / Frost) from the top bar ---------- */
 .mgr-aurora{z-index:0}
-:root[data-theme=frost] .mgr-aurora{display:none}
 .mgr-app{position:relative;z-index:1;background:transparent}
 .mgr-main{max-width:1260px;padding-top:18px}
 .mgr-top{gap:12px}
@@ -1134,7 +1072,7 @@ main > #modal,#main > #modal{animation:none!important;opacity:1!important;transf
 :root[data-theme=dark] .mgr-hello h1 span{color:#FF9A75}
 /* The manager's screen has no sidebar: no dark sidebar band painted behind the page. */
 html:has(.mgr-app){background:var(--bg)!important}
-html:not([data-theme=frost]) body:has(.mgr-app){background-image:radial-gradient(900px 520px at 85% -8%,rgba(217,93,57,.10),transparent 60%),radial-gradient(760px 520px at 8% 110%,rgba(30,126,81,.06),transparent 60%)!important}
+html:not([data-theme=none]) body:has(.mgr-app){background-image:radial-gradient(900px 520px at 85% -8%,rgba(217,93,57,.10),transparent 60%),radial-gradient(760px 520px at 8% 110%,rgba(30,126,81,.06),transparent 60%)!important}
 .mgr-search input{background:transparent!important;border:0!important;box-shadow:none!important;outline:0}
 
 /* ---------- Payment requests (26 Nov 2026) ---------- */
@@ -1168,7 +1106,6 @@ html:not([data-theme=frost]) body:has(.mgr-app){background-image:radial-gradient
 :root[data-theme=dark] .tag.mgr-cash{color:#86EFAC}:root[data-theme=dark] .tag.mgr-bank{color:#C4B5FD}
 .cq-years{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .cq-years span{font-size:12px;padding:2px 8px;border-radius:999px;background:color-mix(in srgb,#E5484D 10%,transparent);color:var(--fg)}
-:root[data-theme=frost] .cq-years span{background:rgba(255,255,255,.16);color:#fff}
 /* Statements (26 Nov 2026) */
 .si-st{--si-a:#93C5FD;--si-b:#1D4ED8;--si-g:rgba(37,99,235,.7)}
 .st-dates{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap}.st-dates label{display:flex;flex-direction:column;font-size:12px;color:var(--muted);gap:3px}
@@ -1180,7 +1117,6 @@ html:not([data-theme=frost]) body:has(.mgr-app){background-image:radial-gradient
 .st-sum>div{background:var(--surface-2);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column}
 .st-sum small{font-size:11.5px;color:var(--muted)}.st-sum b{font-size:17px}
 .st-sum .good b{color:var(--good)}.st-sum .bad b{color:var(--bad)}
-:root[data-theme=frost] .st-sum>div{background:rgba(255,255,255,.12)}
 /* Bank deposit form (payments): slip number takes the free width; stacks on phones */
 .dep-row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-top:12px}
 .dep-row .form-row{margin:0}
@@ -1224,10 +1160,6 @@ html:not([data-theme=frost]) body:has(.mgr-app){background-image:radial-gradient
 html[data-theme=dark] .subnav{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.08)}
 html[data-theme=dark] .subnav > button:hover{color:#E8EAED;background:rgba(255,255,255,.05)}
 html[data-theme=dark] .subnav > button[aria-current="page"]{background:#2A2D33;color:#F3A47F;box-shadow:0 1px 0 rgba(255,255,255,.06) inset}
-html[data-theme=frost] .subnav{background:rgba(255,255,255,.10);border-color:rgba(255,255,255,.22);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
-html[data-theme=frost] .subnav > button{color:rgba(255,255,255,.78)}
-html[data-theme=frost] .subnav > button:hover{color:#fff;background:rgba(255,255,255,.10)}
-html[data-theme=frost] .subnav > button[aria-current="page"]{background:rgba(255,255,255,.26);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
 @media (max-width:640px){.subnav{display:grid;grid-template-columns:1fr 1fr;width:100%;overflow:visible}.subnav > button{justify-content:center;padding:9px 8px;font-size:12.5px;gap:6px}}
 /* ===== Update 146: sub navigation in colour — each item has its own colour tile; the icon moves on hover ===== */
 .subnav > .sn-send{--sn-a:#34D399;--sn-b:#059669}
@@ -1252,8 +1184,6 @@ html[data-theme=frost] .subnav > button[aria-current="page"]{background:rgba(255
 @keyframes snCall{0%,100%{transform:rotate(0) scale(1)}25%{transform:rotate(-12deg) scale(1.1)}50%{transform:rotate(8deg) scale(1.05)}75%{transform:rotate(-6deg) scale(1.1)}}
 @keyframes snPrint{0%,100%{transform:translateY(0)}30%{transform:translateY(-2px)}55%{transform:translateY(2px) scale(.95)}}
 html[data-theme=dark] .subnav > button:hover,html[data-theme=dark] .subnav > button[aria-current="page"]{color:var(--sn-a)}
-html[data-theme=frost] .subnav .sn-ic{background:rgba(255,255,255,.16);color:#fff}
-html[data-theme=frost] .subnav > button:hover,html[data-theme=frost] .subnav > button[aria-current="page"]{color:#fff}
 @media (max-width:640px){.subnav > button{padding:5px 8px 5px 5px;justify-content:flex-start}.subnav .sn-ic{width:26px;height:26px}}
 @media (prefers-reduced-motion:reduce){.subnav .sn-ic .ico{animation:none!important}}
 html[data-theme=dark] .subnav .sn-ic{color:var(--sn-a);background:color-mix(in srgb,var(--sn-a) 16%,transparent)}html[data-theme=dark] .subnav > button[aria-current="page"] .sn-ic,html[data-theme=dark] .subnav > button:hover .sn-ic{color:#fff}
@@ -1293,8 +1223,6 @@ html[data-theme=dark] .subnav .sn-ic{color:var(--sn-a);background:color-mix(in s
   .mgr-rq{grid-template-columns:auto minmax(0,1fr);grid-template-areas:"apt who" "amt amt" "meta meta" "back back" "go go";padding:12px 12px 12px 16px!important}
   .mgr-rq > .mgr-rq-amt{flex-direction:row;align-items:center;justify-content:space-between;width:100%}
 }
-html[data-theme=frost] .mgr-rq-sum b,html[data-theme=frost] .mgr-rq-head{color:#fff}
-html[data-theme=frost] .mgr-rq-sum{color:rgba(240,246,244,.8)}
 /* ===== Update 149: building manager's bell and sound switch ===== */
 .mgr-bellbox{display:flex;align-items:center;gap:8px;flex:none}
 .mgr-bellbox .bell-btn{position:relative;width:42px;height:42px;display:grid;place-items:center;border-radius:12px;border:1px solid #FDE68A}
@@ -1308,7 +1236,6 @@ html[data-theme=frost] .mgr-rq-sum{color:rgba(240,246,244,.8)}
 @media (max-width:520px){.mgr-snd span{display:none}.mgr-snd{width:36px;padding:0;justify-content:center}.mgr-bellbox{gap:6px}.mgr-bellbox .bell-btn{width:38px;height:38px}}
 @media (prefers-reduced-motion:reduce){.mgr-snd.locked{animation:none}}
 html[data-theme=dark] .mgr-snd.locked{background:rgba(245,158,11,.12);color:#FCD34D}
-html[data-theme=frost] .mgr-snd{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.28);color:#fff}
 /* ===== Update 150: flats not billed (dashboard), with Start billing ===== */
 .nb-card{display:block!important;padding:0!important}
 .nb-card > summary{display:flex;align-items:center;gap:12px;padding:12px 14px;cursor:pointer;list-style:none}
@@ -1340,8 +1267,6 @@ html[data-theme=frost] .mgr-snd{background:rgba(255,255,255,.14);border-color:rg
 .su-check > div{display:flex;gap:8px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--surface-2);font-size:13.5px;color:#B45309}
 .su-check > div.ok{color:#15803D}
 @media (max-width:820px){.su-steps{grid-template-columns:repeat(2,minmax(0,1fr))}.su-check{grid-template-columns:1fr}}
-html[data-theme=frost] .su-steps > button{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.25);color:#fff}
-html[data-theme=frost] .su-check > div{background:rgba(255,255,255,.12)}
 /* Theme switch buttons: the chosen one eases in, its icon turns once (sun spins, moon rocks, frost twirls) */
 .thm-b{transition:background-color .3s ease,color .3s ease,box-shadow .3s ease}
 .thm-b.on svg{animation:thmIn .6s cubic-bezier(.34,1.56,.64,1) both}

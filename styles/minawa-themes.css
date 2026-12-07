@@ -9,9 +9,8 @@
 .thm-b:hover{color:#0F172A}
 .thm-light:hover svg{transform:rotate(90deg)}
 .thm-dark:hover svg{transform:rotate(-25deg) scale(1.1)}
-.thm-frost:hover svg{transform:rotate(60deg)}
 .thm-b.on{background:#fff;color:#0F172A;box-shadow:0 2px 6px rgba(16,24,40,.12)}
-.thm-light.on svg{color:#F59E0B}.thm-dark.on svg{color:#6366F1}.thm-frost.on svg{color:#0EA5E9}
+.thm-light.on svg{color:#F59E0B}.thm-dark.on svg{color:#6366F1}
 @media (max-width:1180px){.thm-b span{display:none}.thm-b{padding:7px 8px}}
 @media (max-width:767px){.thm{padding:2px}.thm-b:not(.on){display:none}.thm-b.on{width:40px;height:40px;justify-content:center;border-radius:12px}}
 /* a soft fade while the colours change */
@@ -97,115 +96,13 @@ html[data-theme=dark] .shell{scrollbar-color:rgba(255,255,255,.18) transparent}
 /* =====================================================================================================
    FROST — frosted glass over a misty forest (like the frost reference)
    ===================================================================================================== */
-:root[data-theme=frost]{color-scheme:dark;
-  --bg:#3D4A47;--surface:rgba(255,255,255,.12);--surface-2:rgba(255,255,255,.08);--line:rgba(255,255,255,.18);--line-strong:rgba(255,255,255,.28);
-  --fg:#F4F7F6;--muted:rgba(240,246,244,.72);--label:rgba(240,246,244,.78);
-  --cream-card:rgba(255,255,255,.12);--cream-line:rgba(255,255,255,.2);--cream-foot:rgba(255,255,255,.07);--field:rgba(255,255,255,.1);--stone:rgba(255,255,255,.08);--sand:rgba(255,255,255,.2);
-  --glass:rgba(255,255,255,.13);--glass-strong:rgba(255,255,255,.2);--glass-line:rgba(255,255,255,.28);
-  --glass-shadow:0 1px 0 rgba(255,255,255,.25) inset,0 18px 40px -22px rgba(0,0,0,.55);
-  --lv-glass:linear-gradient(160deg,rgba(255,255,255,.2),rgba(255,255,255,.08));--lv-shadow:0 1px 0 rgba(255,255,255,.3) inset,0 18px 40px -24px rgba(0,0,0,.6);
-  --good-soft:rgba(74,222,128,.2);--warn-soft:rgba(251,191,36,.2);--bad-soft:rgba(248,113,113,.22);--info-soft:rgba(96,165,250,.22);--accent-soft:rgba(255,154,117,.22);--neon-soft:rgba(255,154,117,.22);
-  --good:#86EFAC;--warn:#FCD34D;--bad:#FCA5A5;--info:#93C5FD;--rust-soft:rgba(255,154,117,.22);
-  --shadow:0 1px 0 rgba(255,255,255,.2) inset;--shadow-float:0 12px 30px rgba(0,0,0,.35)}
-html[data-theme=frost],html[data-theme=frost] body{background:#3D4A47 url('/themes/frost.jpg') center/cover fixed no-repeat!important}
-html[data-theme=frost] body::after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;background:linear-gradient(180deg,rgba(10,20,18,.12),rgba(10,20,18,.18) 50%,rgba(8,14,12,.22))}
-html[data-theme=frost] .lv-aurora{display:none}
-html[data-theme=frost] .app{background:transparent;position:relative;z-index:1}
-@media screen and (min-width:901px){
-  html[data-theme=frost] body:has(> .app){background:#3D4A47 url('/themes/frost.jpg') center/cover fixed no-repeat!important}
-  html[data-theme=frost] .app{box-shadow:0 0 0 1px rgba(255,255,255,.22),0 30px 80px -20px rgba(0,0,0,.6)}
-}
 /* everything is glass: blurred, a light edge, white text */
-html[data-theme=frost] .card,html[data-theme=frost] .stat,html[data-theme=frost] .kpi,html[data-theme=frost] .pcard,html[data-theme=frost] .proj-tabs,html[data-theme=frost] .offp,
-html[data-theme=frost] .lv-needs .lv-need,html[data-theme=frost] .lv-money,html[data-theme=frost] .callout{
-  background:linear-gradient(150deg,rgba(255,255,255,.17),rgba(255,255,255,.06)),rgba(22,34,32,.22)!important;border:1px solid rgba(255,255,255,.24)!important;
-  -webkit-backdrop-filter:blur(22px) saturate(1.3)!important;backdrop-filter:blur(22px) saturate(1.3)!important;box-shadow:0 1px 0 rgba(255,255,255,.3) inset,0 20px 44px -24px rgba(0,0,0,.6)!important;color:#F4F7F6}
-html[data-theme=frost] .lv-money::before,html[data-theme=frost] .lv-money::after{opacity:.45}
-html[data-theme=frost] .lv-kpi,html[data-theme=frost] .lv-next,html[data-theme=frost] .lv-pre > div,html[data-theme=frost] .lv-mini-cycle span{background:rgba(255,255,255,.1)!important;border-color:rgba(255,255,255,.22)!important}
-html[data-theme=frost] .lv-kpi.hl{background:linear-gradient(160deg,rgba(255,154,117,.42),rgba(217,93,57,.18))!important;border-color:rgba(255,190,165,.55)!important}
-html[data-theme=frost] .lv-ring > div{background:rgba(20,28,26,.55)}
-html[data-theme=frost] .side{background:rgba(255,255,255,.1)!important;-webkit-backdrop-filter:blur(24px) saturate(1.3);backdrop-filter:blur(24px) saturate(1.3);border-right:1px solid rgba(255,255,255,.18)!important}
-@media (max-width:900px){html[data-theme=frost] .side{background:rgba(40,52,49,.9)!important}}
-html[data-theme=frost] .side-i[aria-current="page"]{box-shadow:0 8px 20px -8px rgba(217,93,57,.7)}
-html[data-theme=frost] .side-h,html[data-theme=frost] .side-p small{color:rgba(240,246,244,.7)!important}
-html[data-theme=frost] .side-p,html[data-theme=frost] .side-p.off{color:#fff!important}
-html[data-theme=frost] .me-n,html[data-theme=frost] .me-r{color:#fff!important}
-html[data-theme=frost] .eyebrow-b{color:#FFB59B}
-html[data-theme=frost] .lv-lbl{color:rgba(255,255,255,.85)}
-html[data-theme=frost] .top{background:rgba(255,255,255,.08)!important;border-bottom-color:rgba(255,255,255,.16)!important;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
-html[data-theme=frost] .gsearch,html[data-theme=frost] .icon-btn,html[data-theme=frost] .me{background:rgba(255,255,255,.16)!important;border-color:rgba(255,255,255,.28)!important;color:#fff}
-html[data-theme=frost] .gsearch input{color:#fff}
-html[data-theme=frost] .thm{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.26)}
-html[data-theme=frost] .thm-b{color:rgba(255,255,255,.75)}html[data-theme=frost] .thm-b:hover{color:#fff}
-html[data-theme=frost] .thm-b.on{background:rgba(255,255,255,.9);color:#0F172A}
-html[data-theme=frost] .bell-btn{background:rgba(251,191,36,.22)!important;border-color:rgba(253,230,138,.5)!important}
-html[data-theme=frost] input[type=text],html[data-theme=frost] input[type=number],html[data-theme=frost] input[type=date],html[data-theme=frost] input[type=tel],html[data-theme=frost] input[type=email],html[data-theme=frost] input[type=password],html[data-theme=frost] input[type=search],html[data-theme=frost] select,html[data-theme=frost] textarea,html[data-theme=frost] .search{background:rgba(255,255,255,.12)!important;border-color:rgba(255,255,255,.3)!important;color:#fff!important}
-html[data-theme=frost] select option{background:#2E3A37;color:#fff}
-html[data-theme=frost] ::placeholder{color:rgba(240,246,244,.6)}
-html[data-theme=frost] .m-card,html[data-theme=frost] .menu,html[data-theme=frost] .more[open] > .menu{background:rgba(46,58,55,.86)!important;border-color:rgba(255,255,255,.25)!important;-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);color:#F4F7F6}
-html[data-theme=frost] .m-head{background:rgba(46,58,55,.6)!important}
-html[data-theme=frost] .m-back{background:rgba(8,14,12,.45)}
-html[data-theme=frost] .proj-tabs button{color:rgba(255,255,255,.82)}
-html[data-theme=frost] .proj-tabs button:hover{background:rgba(255,255,255,.12)}
-html[data-theme=frost] .proj-tabs button[aria-current="page"],html[data-theme=frost] .proj-tabs .tab-ink{background:rgba(255,255,255,.92)}
-html[data-theme=frost] .proj-tabs.has-ink button.ink-on{color:#0F172A!important}
-html[data-theme=frost] .proj-tabs.has-ink button[aria-current="page"]:not(.ink-on){color:rgba(255,255,255,.82)}
-html[data-theme=frost] main h1,html[data-theme=frost] main h2,html[data-theme=frost] main h3,html[data-theme=frost] .proj-title,html[data-theme=frost] .lv-lbl{text-shadow:0 1px 8px rgba(0,0,0,.25)}
-html[data-theme=frost] .lv-lbl::after{background:linear-gradient(90deg,rgba(255,255,255,.4),transparent)!important}
-html[data-theme=frost] .lv-seg,html[data-theme=frost] .lv-tabs{background:rgba(255,255,255,.1)}
-html[data-theme=frost] .lv-seg button,html[data-theme=frost] .lv-tabs button{color:rgba(255,255,255,.8)}
-html[data-theme=frost] .lv-seg button.on,html[data-theme=frost] .lv-tabs button.on{background:rgba(255,255,255,.9);color:#0F172A}
-html[data-theme=frost] .tbl-wrap thead th{background:rgba(255,255,255,.16)!important;color:#fff}
-html[data-theme=frost] .tbl-wrap table:hover thead th{background:rgba(255,255,255,.22)!important}
-html[data-theme=frost] .tbl-wrap thead tr{box-shadow:none}
-@media (hover:hover){
-  html[data-theme=frost] .tbl-wrap tbody tr:hover td{background:rgba(255,255,255,.14)!important}
-  html[data-theme=frost] .list .li:hover,html[data-theme=frost] .lv-fi:hover,html[data-theme=frost] .lv-lane.click:hover,html[data-theme=frost] .tg-row:hover{background:linear-gradient(90deg,rgba(255,154,117,.24),rgba(255,255,255,.08) 75%)!important}
-  html[data-theme=frost] .lv-ti:hover{background:rgba(255,255,255,.12)}
-}
-html[data-theme=frost] .lv-lane.hd{background:rgba(255,255,255,.08)}
-html[data-theme=frost] .lv-needs .lv-need::before{opacity:.6}
-html[data-theme=frost] .lv-needs .lv-need .lv-need-t b{color:#fff!important}
-html[data-theme=frost] .lv-needs .lv-need.zero .lv-need-t b{color:rgba(255,255,255,.55)!important}
-html[data-theme=frost] .lv-needs .lv-need .lv-need-t > span{color:rgba(255,255,255,.92)}
-html[data-theme=frost] .lv-needs .lv-need .lv-need-s{color:rgba(255,255,255,.72);border-top-color:rgba(255,255,255,.22)}
-html[data-theme=frost] .lv-need-ttl{color:#fff;opacity:.92}
-html[data-theme=frost] .lv-needs .lv-need .lv-need-go{background:rgba(255,255,255,.18)!important;color:#fff!important}
-html[data-theme=frost] .lv-needs .lv-need:hover .lv-need-go{background:#fff!important;color:var(--tone-b)!important}
-html[data-theme=frost] .lv-needs .lv-need .lv-pulse{border-color:rgba(255,255,255,.8)}
-html[data-theme=frost] .btn:not(.primary):not(.wa):not(.neon):not(.danger):not(.apv-send){background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.3);color:#fff}
-html[data-theme=frost] .btn:not(.primary):not(.wa):not(.neon):not(.danger):not(.ghost):not(.apv-send)::before{background:linear-gradient(90deg,rgba(255,255,255,.85),#fff)}
-html[data-theme=frost] .btn:not(.primary):not(.wa):not(.neon):not(.danger):not(.ghost):not(.apv-send):hover:not([disabled]){color:#B4441F;border-color:#fff}
-html[data-theme=frost] .hchip,html[data-theme=frost] .lv-chip{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.28);color:#fff}
-html[data-theme=frost] .tag.good,html[data-theme=frost] .chip-t.up{background:rgba(74,222,128,.22);color:#BBF7D0}
-html[data-theme=frost] .tag.bad,html[data-theme=frost] .chip-t.down{background:rgba(248,113,113,.25);color:#FECACA}
-html[data-theme=frost] .tag.warn{background:rgba(251,191,36,.24);color:#FDE68A}
-html[data-theme=frost] .tag.info{background:rgba(96,165,250,.25);color:#BFDBFE}
-html[data-theme=frost] .rcpt{background:rgba(255,154,117,.25);color:#FFE1D4}
-html[data-theme=frost] .lv-step .dot{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.35);color:#fff}
-html[data-theme=frost] .lv-step.on .dot{background:var(--rust);border-color:var(--rust)}
-html[data-theme=frost] .lv-ti::before{background:rgba(40,52,49,.9)}
-html[data-theme=frost] .lv-bar,html[data-theme=frost] .htg-bar,html[data-theme=frost] .pc-bar,html[data-theme=frost] .lv-stack-bar{background:rgba(255,255,255,.18)}
-html[data-theme=frost] .chart svg text{fill:rgba(255,255,255,.8)}
-html[data-theme=frost] .chart svg rect[fill="var(--ink)"]{fill:rgba(255,255,255,.35)}
-html[data-theme=frost] .muted,html[data-theme=frost] .cell-sub,html[data-theme=frost] small{color:rgba(240,246,244,.72)}
-html[data-theme=frost] .mbar{background:rgba(30,40,37,.85);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
-html[data-theme=frost] .foot-note{color:rgba(255,255,255,.6)}
-html[data-theme=frost] .shell{scrollbar-color:rgba(255,255,255,.3) transparent}
 
 /* ---------- both themes ---------- */
 html[data-theme] .side-i.grp.in{color:#fff}
 html[data-theme] .gsearch input,html[data-theme] .gsearch input:focus{background:transparent!important;border:0!important;box-shadow:none!important}
 html[data-theme=dark] .gsearch:focus-within{background:#1C1E22!important;border-color:var(--rust)!important}
-html[data-theme=frost] .gsearch input::placeholder{color:rgba(255,255,255,.72)}
-html[data-theme=frost] .gsearch:focus-within{background:rgba(255,255,255,.24)!important;border-color:#fff!important}
-html[data-theme=frost] .gsearch{color:rgba(255,255,255,.8)}
 html[data-theme] main h1,html[data-theme] main h2,html[data-theme] main h3,html[data-theme] .proj-title{color:#F3F4F6}
-html[data-theme=frost] .hchip,html[data-theme=frost] .lv-chip,html[data-theme=frost] .hchip *{color:#fff!important}
-html[data-theme=frost] .chipbtn,html[data-theme=frost] .fchip,html[data-theme=frost] .seg button{color:#fff}
-html[data-theme=frost] .page-head p,html[data-theme=frost] main > p,html[data-theme=frost] .eyebrow-b,html[data-theme=frost] .crumb-path,html[data-theme=frost] .crumb-path *,html[data-theme=frost] .lv-lbl{color:#fff!important;text-shadow:0 1px 8px rgba(0,0,0,.55)}
-html[data-theme=frost] .lv-name{-webkit-text-fill-color:#FFB59B;color:#FFB59B;background:none}
-html[data-theme=frost] .side-b,html[data-theme=frost] .side-p .side-b{background:rgba(217,93,57,.9)!important;color:#fff!important;border-color:transparent!important}
 
 /* ======================================================================================================
    SIGN-IN PAGE in the three themes (Nov 2026). The switch sits top-right; the choice is the same cookie the
@@ -240,105 +137,19 @@ html[data-theme=dark] .signin-page .signin-foot{color:#A1A1AA}
 html[data-theme=dark] .signin-page .signin-foot svg{color:#71717A}
 
 /* --- Frost: frosted glass over the misty mountains, the same picture as the CRM's Frost theme --- */
-html[data-theme=frost] .signin-page,html[data-theme=frost] .signin-bg{background:#3D4A47 url('/themes/frost.jpg') center/cover no-repeat}
-html[data-theme=frost] .signin-page .signin-bg::before{background:rgba(10,20,18,.18);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
-html[data-theme=frost] .signin-page .signin-bg::after{background:linear-gradient(180deg,rgba(10,20,18,.18),rgba(10,20,18,.06) 50%,rgba(8,14,12,.38))}
-html[data-theme=frost] .signin-page .signin-card{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.38);-webkit-backdrop-filter:blur(26px) saturate(1.35);backdrop-filter:blur(26px) saturate(1.35);box-shadow:0 30px 70px -24px rgba(5,12,10,.65),inset 0 1px 0 rgba(255,255,255,.35)}
-html[data-theme=frost] .signin-page .signin-mark{background:rgba(255,255,255,.92);border-color:rgba(255,255,255,.6)}
-html[data-theme=frost] .signin-page .signin-eyebrow{color:#FFC1A6}
-html[data-theme=frost] .signin-page .signin-title{color:#fff;text-shadow:0 1px 12px rgba(0,0,0,.18)}
-html[data-theme=frost] .signin-page .signin-sub{color:rgba(240,246,244,.85)}
-html[data-theme=frost] .signin-page .signin-form label{color:rgba(255,255,255,.9)}
-html[data-theme=frost] .signin-page .signin-form input{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.4);color:#fff}
-html[data-theme=frost] .signin-page .signin-form input::placeholder{color:rgba(255,255,255,.62)}
-html[data-theme=frost] .signin-page .signin-form input:focus{background:rgba(255,255,255,.22);border-color:#fff;box-shadow:0 0 0 1px #fff,0 0 0 4px rgba(255,255,255,.2)}
-html[data-theme=frost] .signin-page .signin-form input:-webkit-autofill{-webkit-text-fill-color:#fff;-webkit-box-shadow:0 0 0 40px rgba(70,86,82,.95) inset;caret-color:#fff}
-html[data-theme=frost] .signin-page .pw-eye{color:rgba(255,255,255,.7)}
-html[data-theme=frost] .signin-page .pw-eye:hover,html[data-theme=frost] .signin-page .pw-eye[aria-pressed="true"]{color:#fff}
-html[data-theme=frost] .signin-page .signin-btn{box-shadow:0 12px 28px -10px rgba(150,71,36,.8)}
-html[data-theme=frost] .signin-page .signin-btn:focus-visible{box-shadow:0 0 0 2px rgba(255,255,255,.9),0 0 0 4px rgba(150,71,36,.6)}
-html[data-theme=frost] .signin-page .signin-foot{color:rgba(255,255,255,.88)}
-html[data-theme=frost] .signin-page .signin-foot svg{color:rgba(255,255,255,.7)}
-html[data-theme=frost] .signin-page .callout{background:rgba(255,255,255,.18)!important;border-color:rgba(255,255,255,.35)!important;color:#fff}
 
 /* The building manager's screen in Frost: the same glass. */
-html[data-theme=frost] .mgr-app{background:transparent;position:relative;z-index:1}
-html[data-theme=frost] .mgr-top{background:rgba(255,255,255,.08);border-bottom-color:rgba(255,255,255,.16)}
-html[data-theme=frost] .mgr-who b,html[data-theme=frost] .mgr-hd b{color:#fff}
-html[data-theme=frost] .mgr-cu,html[data-theme=frost] .mgr-card,html[data-theme=frost] .mgr-search,html[data-theme=frost] .mgr-empty{background:linear-gradient(150deg,rgba(255,255,255,.17),rgba(255,255,255,.06)),rgba(22,34,32,.22)!important;border-color:rgba(255,255,255,.24)!important;
-  -webkit-backdrop-filter:blur(22px) saturate(1.3);backdrop-filter:blur(22px) saturate(1.3);color:#F4F7F6}
-html[data-theme=frost] .mgr-n b,html[data-theme=frost] .mgr-hl b{color:#fff}
-html[data-theme=frost] .mgr-money{background:rgba(14,20,19,.55);-webkit-backdrop-filter:blur(24px) saturate(1.3);backdrop-filter:blur(24px) saturate(1.3);border:1px solid rgba(255,255,255,.18)}
-html[data-theme=frost] .mgr-mini>div:not(.cash){background:rgba(255,255,255,.08)}
-html[data-theme=frost] .mgr-search input{background:transparent!important;border:0!important;box-shadow:none!important;color:#fff}
-html[data-theme=frost] .mgr-search{color:rgba(255,255,255,.75)}
-html[data-theme=frost] .mgr-out,html[data-theme=frost] .mgr-back{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.3);color:#fff}
-html[data-theme=frost] .mgr-apt{background:rgba(255,255,255,.2);color:#fff;box-shadow:inset 1px 1px 0 rgba(255,255,255,.35)}
-html[data-theme=frost] .mgr-n small,html[data-theme=frost] .mgr-today,html[data-theme=frost] .mgr-hl small,html[data-theme=frost] .mgr-hd small{color:rgba(240,246,244,.75)}
-html[data-theme=frost] .mgr-today b{color:#fff}
-html[data-theme=frost] .mgr-tabs a{background:rgba(255,255,255,.14);color:rgba(255,255,255,.85)}html[data-theme=frost] .mgr-tabs a.on{background:rgba(255,255,255,.92);color:#0F172A}
 
 /* ---------- Frost: liquid glass (26 Nov 2026, after Apple's Liquid Glass; components/LiquidGlass.tsx) ----------
    The containers are the glass: clearer than before (the mountains show through), with bright rims like thick glass.
    In Chrome and Edge what is behind is also bent by a still liquid ripple. 26 Nov (later): no light sweep and no
    change of filter or size on hover — both made a white flash and made the background stutter. Hovering only lights
    the rim, at once. Nothing follows the pointer. */
-html[data-theme=frost] :is(.card,.stat,.kpi,.pcard,.offp,.lv-needs .lv-need,.lv-kpi:not(.hl),.lv-next,.mgr-cu,.mgr-card,.mgr-search,.mgr-empty){
-  background:linear-gradient(165deg,rgba(255,255,255,.2),rgba(255,255,255,.04) 42%,rgba(255,255,255,.02) 70%,rgba(255,255,255,.1)),rgba(14,24,22,.3)!important;
-  border:1px solid rgba(255,255,255,.28)!important;
-  -webkit-backdrop-filter:blur(9px) saturate(1.75) brightness(1.05)!important;backdrop-filter:blur(9px) saturate(1.75) brightness(1.05)!important;
-  box-shadow:inset 1.5px 1.5px 0 -.5px rgba(255,255,255,.75),inset -1.5px -1.5px 0 -.5px rgba(255,255,255,.3),inset 0 0 0 1px rgba(255,255,255,.06),
-    inset 0 14px 22px -16px rgba(255,255,255,.35),inset 0 -12px 24px -18px rgba(255,255,255,.22),0 18px 40px -22px rgba(0,0,0,.55)!important;
-  transition:none!important;transform:none!important}
-html[data-theme=frost] :is(.card,.stat,.kpi,.pcard,.offp,.lv-needs .lv-need,.lv-kpi:not(.hl),.lv-next,.mgr-cu,.mgr-card,.mgr-search,.mgr-empty):hover{border-color:rgba(255,255,255,.45)!important}
 /* The money box, menus, modals, side and top bars: the same glass, keeping their own darker tint for reading. */
-html[data-theme=frost] :is(.lv-money,.mgr-money){-webkit-backdrop-filter:blur(10px) saturate(1.6)!important;backdrop-filter:blur(10px) saturate(1.6)!important;
-  box-shadow:inset 1.5px 1.5px 0 -.5px rgba(255,255,255,.6),inset -1.5px -1.5px 0 -.5px rgba(255,255,255,.22),inset 0 14px 22px -16px rgba(255,255,255,.25),0 20px 44px -24px rgba(0,0,0,.6)!important}
-html[data-theme=frost] :is(.menu,.more[open] > .menu){background:linear-gradient(165deg,rgba(255,255,255,.16),rgba(255,255,255,.03) 45%,rgba(255,255,255,.08)),rgba(30,42,39,.62)!important;
-  -webkit-backdrop-filter:blur(12px) saturate(1.7)!important;backdrop-filter:blur(12px) saturate(1.7)!important;
-  box-shadow:inset 1.5px 1.5px 0 -.5px rgba(255,255,255,.7),inset -1.5px -1.5px 0 -.5px rgba(255,255,255,.25),0 30px 70px -20px rgba(0,0,0,.6)!important}
-html[data-theme=frost] :is(.side,.top,.mgr-top){-webkit-backdrop-filter:blur(12px) saturate(1.6)!important;backdrop-filter:blur(12px) saturate(1.6)!important}
 /* Chrome and Edge: the liquid ripple behind the glass (still, so nothing has to be redrawn on hover). */
-html.lg-bend[data-theme=frost] :is(.card,.stat,.kpi,.pcard,.offp,.lv-needs .lv-need,.lv-kpi:not(.hl),.lv-next,.mgr-cu,.mgr-card,.mgr-search,.mgr-empty){
-  -webkit-backdrop-filter:url(#lg-liquid) blur(6px) saturate(1.75) brightness(1.05)!important;backdrop-filter:url(#lg-liquid) blur(6px) saturate(1.75) brightness(1.05)!important}
-html.lg-bend[data-theme=frost] :is(.lv-money,.mgr-money){-webkit-backdrop-filter:url(#lg-liquid) blur(9px) saturate(1.6)!important;backdrop-filter:url(#lg-liquid) blur(9px) saturate(1.6)!important}
 
 /* Frost modals and menus (26 Nov 2026): the page behind is blurred like frosted liquid glass, so the form reads
    clearly; the form itself is thicker glass. */
-html[data-theme=frost] .m-back{background:rgba(8,14,12,.38)!important;-webkit-backdrop-filter:blur(14px) saturate(1.3)!important;backdrop-filter:blur(14px) saturate(1.3)!important}
-html[data-theme=frost] :is(#modal .m-card,.wa-ask .m-card){background:linear-gradient(165deg,rgba(255,255,255,.18),rgba(255,255,255,.04) 40%,rgba(255,255,255,.08)),rgba(28,40,37,.74)!important;
-  -webkit-backdrop-filter:blur(30px) saturate(1.6)!important;backdrop-filter:blur(30px) saturate(1.6)!important}
-html.lg-bend[data-theme=frost] :is(#modal .m-card,.wa-ask .m-card,.more[open] > .menu){-webkit-backdrop-filter:blur(30px) saturate(1.6)!important;backdrop-filter:blur(30px) saturate(1.6)!important}
-html[data-theme=frost] :is(.menu,.more[open] > .menu){background:linear-gradient(165deg,rgba(255,255,255,.16),rgba(255,255,255,.03) 45%,rgba(255,255,255,.08)),rgba(28,40,37,.8)!important}
 /* Role tags (Accountant had no colour and was hard to read on glass). */
-html[data-theme=frost] .tag.role-acc{background:rgba(45,212,191,.26)!important;color:#CCFBF1!important;border:1px solid rgba(153,246,228,.35)}
-html[data-theme=frost] .tag:not(.good):not(.bad):not(.warn):not(.info):not(.role-acc){background:rgba(255,255,255,.22);color:#fff}
-html[data-theme=frost] .tag.info{background:rgba(96,165,250,.32);color:#DBEAFE}
-html[data-theme=frost] .tag.warn{background:rgba(251,191,36,.3);color:#FEF3C7}
-html[data-theme=frost] :is(#modal .m-card,.wa-ask .m-card){box-shadow:inset 1.5px 1.5px 0 -.5px rgba(255,255,255,.7),inset -1.5px -1.5px 0 -.5px rgba(255,255,255,.25),0 30px 70px -20px rgba(0,0,0,.6)!important;border-color:rgba(255,255,255,.3)!important}
 /* Building manager's home in Frost (26 Nov 2026). */
-html[data-theme=frost] .mgr-hello h1,html[data-theme=frost] .mgr-sec h2,html[data-theme=frost] .mgr-col-side h3{color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.25)}
-html[data-theme=frost] .mgr-hello h1 span{color:#FFB59B}
-html[data-theme=frost] .mgr-eyebrow{color:#FFB59B}
-html[data-theme=frost] .mgr-hello p,html[data-theme=frost] .mgr-sec span,html[data-theme=frost] .mgr-tip{color:rgba(240,246,244,.8)}
-html[data-theme=frost] .mgr-me,html[data-theme=frost] .mgr-sort{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.28);color:#fff}
-html[data-theme=frost] .mgr-me-t small{color:rgba(240,246,244,.75)}
-html[data-theme=frost] .mgr-today-grid>div{background:rgba(255,255,255,.1)}
-html[data-theme=frost] .mgr-today-grid small,html[data-theme=frost] .mgr-lat-t small{color:rgba(240,246,244,.75)}
-html[data-theme=frost] .mgr-lat{border-top-color:rgba(255,255,255,.16);color:#fff}
-html[data-theme=frost] .mgr-cu.st-owe .mgr-apt{background:rgba(248,113,113,.25);color:#FECACA}
-html[data-theme=frost] .mgr-cu.st-paid .mgr-apt,html[data-theme=frost] .mgr-n .paid{background:rgba(74,222,128,.22);color:#BBF7D0}
-html[data-theme=frost] .mgr-cu.st-adv .mgr-apt{background:rgba(45,212,191,.24);color:#CCFBF1}
-html[data-theme=frost] .mgr-n .owe{background:rgba(248,113,113,.22);color:#FECACA}
-html[data-theme=frost] .mgr-nowa{color:#FDE68A}
-html[data-theme=frost] .mgr-cnt{background:rgba(255,255,255,.18)}
-html[data-theme=frost] .mgr-lat-ic.cash{background:rgba(74,222,128,.22);color:#BBF7D0}html[data-theme=frost] .mgr-lat-ic.bank{background:rgba(167,139,250,.25);color:#DDD6FE}
-html[data-theme=frost] .mgr-money{background:rgba(14,20,19,.55)!important}
 /* Payment requests in Frost (26 Nov 2026). */
-html[data-theme=frost] .mgr-rq{background:linear-gradient(165deg,rgba(255,255,255,.2),rgba(255,255,255,.04) 42%,rgba(255,255,255,.1)),rgba(14,24,22,.3);border-color:rgba(255,255,255,.28);color:#F4F7F6;
-  -webkit-backdrop-filter:blur(9px) saturate(1.75);backdrop-filter:blur(9px) saturate(1.75);box-shadow:inset 1.5px 1.5px 0 -.5px rgba(255,255,255,.75),inset -1.5px -1.5px 0 -.5px rgba(255,255,255,.3),0 18px 40px -22px rgba(0,0,0,.55)}
-html[data-theme=frost] .mgr-rq-who b,html[data-theme=frost] .mgr-rq-meta b,html[data-theme=frost] .mgr-req .mgr-hello h1{color:#fff}
-html[data-theme=frost] .mgr-rq-who small,html[data-theme=frost] .mgr-rq-meta{color:rgba(240,246,244,.78)}
-html[data-theme=frost] .tag.mgr-cash{background:rgba(74,222,128,.22);color:#BBF7D0}html[data-theme=frost] .tag.mgr-bank{background:rgba(167,139,250,.25);color:#DDD6FE}
-html[data-theme=frost] .cq-search{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.3);color:#fff}
-html[data-theme=frost] .cq-who{background:rgba(255,255,255,.1)}

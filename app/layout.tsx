@@ -9,6 +9,7 @@ import '../styles/minawa-themes-auto.css';
 import '../styles/minawa-themes.css';
 import '../styles/minawa-icons.css';
 import '../styles/minawa-polish.css';
+import '../styles/minawa-fast.css';
 import { Toasts, Behaviour } from '@/components/client';
 
 export const metadata: Metadata = { title: 'Minawa Group ERP · Maintenance', description: 'Maintenance dues, WhatsApp bills and payments for Minawa Group', icons: { icon: '/assets/minawa-mark.png', apple: '/icons/apple-touch-icon.png' },
@@ -21,6 +22,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         {/* The CRM theme (Light or Dark; Frost was removed on 7 Dec 2026) is set before the page paints. Not on sign-in or owners' payment pages. */}
         <script dangerouslySetInnerHTML={{ __html: "try{var m=document.cookie.match(/(?:^|; )minawa-theme=(dark)/);if(m)document.documentElement.dataset.theme=m[1]}catch(e){}" }} />
+        {/* Fast mode (7 Dec 2026): on by itself on slower computers (4 GB of memory or 4 processor threads or fewer), or as chosen in
+            the account menu (cookie minawa-fast=on/off). See styles/minawa-fast.css. */}
+        <script dangerouslySetInnerHTML={{ __html: "try{var n=navigator,c=document.cookie.match(/(?:^|; )minawa-fast=(on|off)/),v=c?c[1]:'auto';if(v==='on'||(v==='auto'&&((n.deviceMemory&&n.deviceMemory<=4)||(n.hardwareConcurrency&&n.hardwareConcurrency<=4))))document.documentElement.dataset.fast=v}catch(e){}" }} />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         {/* eslint-disable-next-line @next/next/no-page-custom-font */}

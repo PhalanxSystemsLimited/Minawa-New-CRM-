@@ -433,7 +433,6 @@
   /* the strip some phones paint below the page (above the gesture bar) takes the page's own colour: make it the bar's */
   html:has(body > .mbar){background:#141517 !important}
   html[data-theme=dark]:has(body > .mbar){background:#0A0B0D !important}
-  html[data-theme=frost]:has(body > .mbar){background:#1E2825 !important}
   body:has(> .mbar){min-height:100vh;min-height:100dvh}
 }
 @media (max-width:767px){
@@ -445,6 +444,5 @@
 @media (max-width:767px){
   /* only the short "Search" label shows on phones, in every theme (the long placeholder was showing through it) */
   html[data-theme] .gsearch input::placeholder{color:transparent !important}
-  html[data-theme=frost] .gsearch::after{color:rgba(255,255,255,.75)}
   html[data-theme=dark] .gsearch::after{color:#8B95A3}
 }

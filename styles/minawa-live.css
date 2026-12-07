@@ -811,6 +811,8 @@ button.lv-kpi{cursor:pointer}
 .pg-load-mark img{width:30px;height:30px}
 .pg-load-bar{width:140px;height:3px;border-radius:3px;background:rgba(150,71,36,.15);overflow:hidden}
 .pg-load-bar i{display:block;width:40%;height:100%;border-radius:3px;background:#B4552B;animation:pgSlide 1s cubic-bezier(.4,0,.2,1) infinite}
+/* hidden until a page is slow to load: no animation while hidden (7 Dec 2026) */
+.nav-veil:not(.run) .pg-load-mark,.nav-veil:not(.run) .pg-load-bar i{animation:none}
 .pg-load-t{font-size:12.5px;color:var(--muted,#64748b);letter-spacing:.02em}
 @keyframes pgIn{from{opacity:0}to{opacity:1}}
 @keyframes pgBreathe{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
