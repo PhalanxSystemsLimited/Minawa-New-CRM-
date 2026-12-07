@@ -14,7 +14,7 @@
 }
 
 /* ---------- tablets with the slide-out menu (768–900px): the menu has its sign-out too ---------- */
-@media (max-width:900px){
+@media (max-width:1180px){
   .side{overflow-y:auto;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
   .side-me{display:flex;align-items:center;gap:10px;margin:12px 0 6px;padding:12px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08)}
   .side-me .me-av{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:var(--rust);color:#fff;font-weight:800;font-size:13px;flex:none}

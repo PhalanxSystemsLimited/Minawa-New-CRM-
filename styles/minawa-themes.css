@@ -32,7 +32,7 @@ html[data-theme=dark] body{background-image:radial-gradient(900px 520px at 85% -
 html[data-theme=dark] .lv-aurora .a1{background:radial-gradient(circle,rgba(217,93,57,.16),transparent 62%)}
 html[data-theme=dark] .lv-aurora .a2{background:radial-gradient(circle,rgba(99,102,241,.10),transparent 62%)}
 html[data-theme=dark] .lv-aurora .a3{background:radial-gradient(circle,rgba(245,158,11,.06),transparent 62%)}
-@media screen and (min-width:901px){
+@media screen and (min-width:1181px){
   html[data-theme=dark] body:has(> .app){background:#050506!important}
   html[data-theme=dark] .app{background:#0E0F11;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 30px 80px -20px rgba(0,0,0,.9),0 0 0 100vmax #050506}
 }
@@ -62,12 +62,12 @@ html[data-theme=dark] .tbl-wrap thead th:hover{color:#fff}
   html[data-theme=dark] .list .li:hover,html[data-theme=dark] .lv-fi:hover,html[data-theme=dark] .lv-lane.click:hover,html[data-theme=dark] .tg-row:hover{background:linear-gradient(90deg,#2A201C,#1C1E22 75%)!important}
   html[data-theme=dark] .lv-ti:hover{background:#1E2024}
 }
-html[data-theme=dark] .lv-needs .lv-need{background:rgba(26,28,32,.9)!important;border-color:color-mix(in srgb,var(--tone-b) 30%,#2A2D33)!important;color:#E8EAED}
+html[data-theme=dark] .lv-needs .lv-need{background:rgba(26,28,32,.9)!important;border-color:#2A2D33!important;border-color:color-mix(in srgb,var(--tone-b) 30%,#2A2D33)!important;color:#E8EAED}
 html[data-theme=dark] .lv-needs .lv-need .lv-need-t > span{color:#C9CDD3}
 html[data-theme=dark] .lv-needs .lv-need .lv-need-s{color:#9AA3AF;border-top-color:#2F3238}
 html[data-theme=dark] .lv-needs .lv-need .lv-need-t b{color:var(--tone-a)!important}
 html[data-theme=dark] .lv-needs .lv-need.zero .lv-need-t b{color:#6B7380!important}
-html[data-theme=dark] .lv-needs .lv-need .lv-need-go{background:color-mix(in srgb,var(--tone-b) 22%,#1C1E22)!important;color:var(--tone-a)!important}
+html[data-theme=dark] .lv-needs .lv-need .lv-need-go{background:#1C1E22!important;background:color-mix(in srgb,var(--tone-b) 22%,#1C1E22)!important;color:var(--tone-a)!important}
 html[data-theme=dark] .lv-needs .lv-need .lv-pulse{border-color:#1A1C20}
 html[data-theme=dark] .lv-need-ttl{color:var(--tone-a)}
 html[data-theme=dark] .btn:not(.primary):not(.wa):not(.neon):not(.danger):not(.ghost):not(.apv-send)::before{background:linear-gradient(90deg,rgba(217,93,57,.18),rgba(217,93,57,.3))}

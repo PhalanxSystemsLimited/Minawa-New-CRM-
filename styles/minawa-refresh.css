@@ -253,7 +253,7 @@ input[type=text],input[type=number],input[type=date],input[type=tel],input[type=
 .doc{border-radius:12px}
 
 
-@media (max-width:900px){
+@media (max-width:1180px){
   .app{grid-template-columns:minmax(0,1fr)}
   .top-in{min-height:64px;padding:10px 14px}
   .layout.wrap{padding-left:16px;padding-right:16px}
@@ -288,7 +288,7 @@ input[type=text],input[type=number],input[type=date],input[type=tel],input[type=
 /* the page: a soft warm backdrop for the frosted panels; on desktop the sidebar colour fills its column to the bottom */
 html,body{background-color:var(--bg)}
 body{background-image:radial-gradient(900px 520px at 85% -8%,rgba(217,93,57,.10),transparent 60%),radial-gradient(760px 520px at 8% 110%,rgba(30,126,81,.06),transparent 60%),radial-gradient(700px 480px at 45% 55%,rgba(37,99,235,.045),transparent 62%);background-attachment:fixed}
-@media (min-width:901px){
+@media (min-width:1181px){
   body{background-image:linear-gradient(to right,var(--ink) 0 272px,transparent 272px),radial-gradient(900px 520px at 85% -8%,rgba(217,93,57,.10),transparent 60%),radial-gradient(760px 520px at 8% 110%,rgba(30,126,81,.06),transparent 60%),radial-gradient(700px 480px at 45% 55%,rgba(37,99,235,.045),transparent 62%)}
   body{background-attachment:scroll,fixed,fixed,fixed}
   body:has(.signin-page){background-image:none}

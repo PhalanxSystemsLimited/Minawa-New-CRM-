@@ -1,0 +1,27 @@
+/* ================= Zoom and smaller screens (7 Dec 2026) =================
+   Zooming in Chrome makes the page narrower: a 1280 px wide screen at 110% is 1164 px wide, at 125% 1024 px.
+   Below 1181 px the sidebar becomes the menu button (the tablet layout, so the page gets the full width; set in the
+   theme files). From 1181 to 1400 px the sidebar and the frame around the app are slimmer. */
+@media screen and (min-width:1181px) and (max-width:1400px){
+  body:has(> .app){padding:8px}
+  .app{grid-template-columns:240px minmax(0,1fr);height:calc(100vh - 16px);height:calc(100dvh - 16px);border-radius:22px}
+  /* the sidebar colour painted behind the app matches the slimmer sidebar */
+  body,html[data-theme=dark] body{background-image:linear-gradient(to right,var(--ink) 0 240px,transparent 240px),radial-gradient(900px 520px at 85% -8%,rgba(217,93,57,.10),transparent 60%),radial-gradient(760px 520px at 8% 110%,rgba(30,126,81,.06),transparent 60%),radial-gradient(700px 480px at 45% 55%,rgba(37,99,235,.045),transparent 62%)}
+  body:has(.signin-page),html[data-theme=dark] body:has(.signin-page){background-image:none}
+  html,html[data-theme=dark]{background:linear-gradient(to right,var(--ink) 0 240px,var(--bg) 240px)}
+  html:has(.signin-page),html[data-theme=dark]:has(.signin-page){background:var(--bg)}
+  .foot-note{margin-left:240px}
+}
+/* A tile's label never runs under the tile's icon. */
+@media (min-width:768px){.kpi:has(> .kpi-ic) > .l{padding-right:46px}}
+/* Building tabs and the Send on WhatsApp sub-menu: on screens 768 px and wider, tabs that don't fit go onto a second
+   row instead of hiding past the edge (phones keep one row you can swipe, with arrows). */
+@media (min-width:768px){
+  .proj-tabs{flex-wrap:wrap;overflow:visible;-webkit-mask-image:none;mask-image:none}
+  .proj-tabs > button{flex:none}
+}
+@media (min-width:641px){
+  .subnav{flex-wrap:wrap;overflow:visible}
+}
+/* Activity feed: the building and date line wraps instead of cutting off the date. */
+.lv-fi-t small{white-space:normal;overflow:visible;text-overflow:clip}

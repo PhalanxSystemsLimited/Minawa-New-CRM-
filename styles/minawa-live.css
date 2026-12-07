@@ -450,7 +450,7 @@ button.lv-kpi{cursor:pointer}
 
 /* ===== Update 57: the app sits in a rounded window on a dark backdrop (laptops and PCs only) =====
    The window keeps its rounded corners all the time: the page scrolls inside it, the sidebar stays put. */
-@media screen and (min-width:901px){
+@media screen and (min-width:1181px){
   html:has(body > .app),body:has(> .app){height:100%;overflow:hidden}
   body:has(> .app){padding:14px;box-sizing:border-box}
   .app{height:calc(100vh - 28px);height:calc(100dvh - 28px);min-height:0!important;border-radius:28px;overflow:hidden;
@@ -517,10 +517,11 @@ button.lv-kpi{cursor:pointer}
    The whole button moves (jumps, flips, rattles, hops), not only the drawing inside it. Movements only translate,
    rotate or shrink, so the icon stays sharp. */
 .lv-need-ic{width:60px;height:60px;border-radius:18px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -3px 0 rgba(0,0,0,.12),0 5px 0 -1px var(--tone-b),0 12px 22px -10px var(--tone-glow);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -3px 0 rgba(0,0,0,.12),0 5px 0 -1px color-mix(in srgb,var(--tone-b) 70%,#000 30%),0 12px 22px -10px var(--tone-glow);
   transition:box-shadow .3s var(--lv-ease)}
 .lv-need-ic svg{width:28px;height:28px}
-.lv-need:hover .lv-need-ic{transform:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -3px 0 rgba(0,0,0,.12),0 6px 0 -1px color-mix(in srgb,var(--tone-b) 70%,#000 30%),0 18px 28px -10px var(--tone-glow)}
+.lv-need:hover .lv-need-ic{transform:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -3px 0 rgba(0,0,0,.12),0 6px 0 -1px var(--tone-b),0 18px 28px -10px var(--tone-glow);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -3px 0 rgba(0,0,0,.12),0 6px 0 -1px color-mix(in srgb,var(--tone-b) 70%,#000 30%),0 18px 28px -10px var(--tone-glow)}
 /* the drawings inside no longer wobble on their own (the button does the moving) — except the details below */
 .lv-need:hover .ic-alert svg,.lv-need:hover .ic-shield svg,.lv-need:hover .ic-phone svg,.lv-need:hover .ic-wallet svg{animation:none}
 /* to do: the button jumps and shakes, the "!" blinks */
@@ -553,7 +554,7 @@ button.lv-kpi{cursor:pointer}
 .lv-kh{display:flex;align-items:center;gap:10px;min-height:34px}
 .lv-kh .l{min-height:0}
 .lv-kic{flex:none;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;color:#fff;position:relative;
-  background:linear-gradient(145deg,var(--ka),var(--kb));box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 3px 0 -1px color-mix(in srgb,var(--kb) 65%,#000 35%),0 8px 16px -8px var(--kb)}
+  background:linear-gradient(145deg,var(--ka),var(--kb));box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 3px 0 -1px var(--kb),0 8px 16px -8px var(--kb);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 3px 0 -1px color-mix(in srgb,var(--kb) 65%,#000 35%),0 8px 16px -8px var(--kb)}
 .lv-kic svg{width:18px;height:18px}
 .lv-kic svg path,.lv-kic svg rect,.lv-kic svg circle{fill:rgba(255,255,255,.22)}
 .k-rust{--ka:#FF9A75;--kb:#D95D39}.k-amber{--ka:#FCD34D;--kb:#EA580C}.k-blue{--ka:#7DB4FF;--kb:#4F46E5}.k-green{--ka:#6EE7B7;--kb:#059669}
@@ -686,13 +687,14 @@ button.lv-kpi{cursor:pointer}
 /* ===== Update 68: "Needs you" — calm white cards with a title, a coloured icon button and a coloured accent ===== */
 .lv-needs{gap:14px}
 .lv-needs .lv-need{display:flex!important;flex-direction:column;align-items:stretch;gap:0;padding:14px 16px 13px!important;border-radius:18px;min-height:0;
-  background:rgba(255,255,255,.86)!important;border:1px solid color-mix(in srgb,var(--tone-b) 16%,#EDE7DE)!important;color:#0F172A;filter:none!important;opacity:1;
+  background:rgba(255,255,255,.86)!important;border:1px solid #EDE7DE!important;border:1px solid color-mix(in srgb,var(--tone-b) 16%,#EDE7DE)!important;color:#0F172A;filter:none!important;opacity:1;
   -webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3);
   box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 10px 24px -18px rgba(20,21,23,.35)!important}
-.lv-needs .lv-need.is-lit{background:radial-gradient(220px 140px at var(--mx,50%) var(--my,0%),color-mix(in srgb,var(--tone-a) 14%,transparent),transparent 70%),rgba(255,255,255,.9)!important}
-.lv-needs .lv-need:hover{border-color:color-mix(in srgb,var(--tone-b) 40%,#fff)!important;box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 18px 32px -18px var(--tone-glow)!important}
+.lv-needs .lv-need.is-lit{background:radial-gradient(220px 140px at var(--mx,50%) var(--my,0%),transparent,transparent 70%),rgba(255,255,255,.9)!important;background:radial-gradient(220px 140px at var(--mx,50%) var(--my,0%),color-mix(in srgb,var(--tone-a) 14%,transparent),transparent 70%),rgba(255,255,255,.9)!important}
+.lv-needs .lv-need:hover{border-color:#fff!important;border-color:color-mix(in srgb,var(--tone-b) 40%,#fff)!important;box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 18px 32px -18px var(--tone-glow)!important}
 /* a soft tint of the colour in the corner, and an accent line along the bottom that grows on hover */
 .lv-needs .lv-need::before{content:"";position:absolute;right:-40px;top:-50px;width:150px;height:150px;border-radius:50%;z-index:-1;pointer-events:none;
+  background:radial-gradient(circle,transparent,transparent 65%);
   background:radial-gradient(circle,color-mix(in srgb,var(--tone-a) 22%,transparent),transparent 65%)}
 .lv-needs .lv-need::after{content:"";position:absolute;left:16px;right:auto;bottom:0;top:auto;width:42px;height:3px;border-radius:3px 3px 0 0;z-index:0;inset:auto auto 0 16px;
   background:linear-gradient(90deg,var(--tone-a),var(--tone-b));transform:none;transition:width .45s var(--lv-ease)}
@@ -701,11 +703,12 @@ button.lv-kpi{cursor:pointer}
 .lv-need-top{display:flex;align-items:center;gap:10px;position:relative}
 .lv-needs .lv-need .lv-need-ic{width:40px!important;height:40px!important;border-radius:12px!important;border:0!important;color:#fff;
   background:linear-gradient(145deg,var(--tone-a),var(--tone-b))!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 3px 0 -1px var(--tone-b),0 8px 16px -8px var(--tone-glow)!important;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 3px 0 -1px color-mix(in srgb,var(--tone-b) 65%,#000 35%),0 8px 16px -8px var(--tone-glow)!important}
 .lv-needs .lv-need .lv-need-ic svg{width:20px;height:20px}
 .lv-needs .lv-need .lv-need-ic.ic-phone::before,.lv-needs .lv-need .lv-need-ic.ic-phone::after{border-color:var(--tone-a)}
 .lv-need-ttl{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--tone-b)}
-.lv-needs .lv-need .lv-need-go{margin-left:auto;width:30px;height:30px;border-radius:10px;background:color-mix(in srgb,var(--tone-a) 14%,#fff)!important;color:var(--tone-b)!important;border:0!important;font-size:14px}
+.lv-needs .lv-need .lv-need-go{margin-left:auto;width:30px;height:30px;border-radius:10px;background:#fff!important;background:color-mix(in srgb,var(--tone-a) 14%,#fff)!important;color:var(--tone-b)!important;border:0!important;font-size:14px}
 .lv-needs .lv-need:hover .lv-need-go{background:var(--tone-b)!important;color:#fff!important}
 .lv-needs .lv-need .lv-pulse{position:absolute;top:-3px;left:33px;right:auto;width:10px;height:10px;background:#E5484D;border:2px solid #fff}
 /* the number and what it is */

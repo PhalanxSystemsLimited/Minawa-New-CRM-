@@ -9,6 +9,7 @@ import '../styles/minawa-themes-auto.css';
 import '../styles/minawa-themes.css';
 import '../styles/minawa-icons.css';
 import '../styles/minawa-polish.css';
+import '../styles/minawa-zoom.css';
 import '../styles/minawa-fast.css';
 import { Toasts, Behaviour } from '@/components/client';
 

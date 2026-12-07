@@ -237,7 +237,7 @@ input:not([type]), input[type=email], input[type=password] { border: 1px solid v
 /* ---------- Approvals: accountants' changes to owners' charges, waiting for an admin ---------- */
 .apv-list { display: grid; gap: 10px }
 .apv { display: flex; gap: 16px; align-items: flex-start; justify-content: space-between; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface) }
-.apv.apv-pending { border-left: 4px solid var(--warn); background: color-mix(in srgb, var(--warn-soft) 35%, var(--surface)) }
+.apv.apv-pending { border-left: 4px solid var(--warn); background: var(--surface); background: color-mix(in srgb, var(--warn-soft) 35%, var(--surface)) }
 .apv.apv-approved { border-left: 4px solid var(--good) }
 .apv.apv-rejected { border-left: 4px solid var(--bad) }
 .apv.apv-withdrawn { border-left: 4px solid var(--line); opacity: .85 }

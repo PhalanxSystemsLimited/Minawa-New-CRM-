@@ -18,7 +18,7 @@ html[data-fast] .lv-money::before, html[data-fast] .lv-money::after { animation:
 html[data-fast] body { background-attachment: scroll !important; }
 /* Bars that content scrolls under are a little less see-through without the blur. */
 html[data-fast]:not([data-theme]) .top { background: rgba(255,255,255,.95) !important; }
-html[data-fast][data-theme=dark] .top { background: color-mix(in srgb, var(--bg) 96%, transparent) !important; }
+html[data-fast][data-theme=dark] .top { background: var(--bg) !important; background: color-mix(in srgb, var(--bg) 96%, transparent) !important; }
 html[data-fast]:not([data-theme]) .m-back { background-color: rgba(15,23,42,.5); }
 /* No animated page swap when changing the theme. */
 html[data-fast]::view-transition-old(root), html[data-fast]::view-transition-new(root) { animation: none !important; }
