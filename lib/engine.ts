@@ -820,7 +820,7 @@ export function runDaily(d: string) {
 export function recordPayment(o: Owner, amt: number, method: string, ref: string | null, d: string, source: Payment['source'], t: string, by: string, extra?: Partial<Payment>, opts: { holdReceipt?: boolean } = {}) {
   const pid = 'PAY-' + (1000 + nid('pay')), before = balance(o);
   addEntry(o.id, d, 'payment', -amt, `Payment · ${method}`, { ref: ref || pid, pid });
-  const applied = allocate(o, amt, extra?.forWhat === 'electricity' ? 'electricity' : undefined, extra?.billId, extra?.periodFrom ? [extra.periodFrom, extra.periodTo || extra.periodFrom] : undefined);
+  const applied = allocate(o, amt, extra?.forWhat === 'electricity' ? 'electricity' : undefined, extra?.billId, extra?.periodFrom ? [extra.periodFrom.slice(0, 7), (extra.periodTo || extra.periodFrom).slice(0, 7)] : undefined);
   const bal = balance(o);
   const p: Payment = { id: pid, ownerId: o.id, project: S.project, d, t, amount: amt, method, ref: ref || pid, source, by: by || 'Provider', before, applied, balAfter: bal,
     receipt: 'RC-' + d.slice(0, 4) + '-' + String(nid('rc' + d.slice(0, 4))).padStart(4, '0'), ...(extra || {}) };
@@ -958,8 +958,8 @@ export function sendDues(o: Owner, d: string, t: string) {
  * later deposits it in the bank (deposit slip). Cash paid at the office is with the Accountant from the start. */
 
 /** Cash paid at the office, recorded by the Accountant: it counts at once and is already with the Accountant. */
-export function officeCash(o: Owner, amt: number, ref: string, d: string, t: string, staffId: string | null, name: string) {
-  const p = recordPayment(o, amt, 'Cash (paid at the office)', ref, d, 'staff', t, name, { collectorId: staffId, collectorName: name, enteredBy: name, approvedBy: name, approvedAt: `${d} ${t}` });
+export function officeCash(o: Owner, amt: number, ref: string, d: string, t: string, staffId: string | null, name: string, period?: { periodFrom: string; periodTo: string } | null) {
+  const p = recordPayment(o, amt, 'Cash (paid at the office)', ref, d, 'staff', t, name, { collectorId: staffId, collectorName: name, enteredBy: name, approvedBy: name, approvedAt: `${d} ${t}`, ...(period || {}) });
   const h: Handover = { id: 'HO-' + (100 + nid('ho')), project: S.project, fromId: staffId, fromName: `${name} (office)`, amount: amt, paymentIds: [p.id], d, t,
     status: 'received', receivedBy: name, receivedD: d, note: 'Cash paid at the office', reply: null, depositSlip: null, depositD: null, depositedBy: null };
   S.handovers.push(h); p.handoverId = h.id;

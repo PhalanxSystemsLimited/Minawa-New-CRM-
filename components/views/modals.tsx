@@ -172,6 +172,10 @@ export function OwnerModal({ m, o }: { m: string; o: Owner }) {
       <div className="callout">Payments are entered by the building manager or the Accountant. Only an amount above the most one entry can take ({rs(lm.cap)} for {o.name}, who owes {rs(lm.owed)}) is entered here, by you, after checking it is right.</div>
       <div className="form-row"><label htmlFor="ra-amt">Amount (Rs), above {rs(lm.cap)}</label><input id="ra-amt" name="amt" type="number" min={lm.cap + 1} step="1" required /></div>
       <div className="form-row"><label htmlFor="ra-ref">Receipt number given</label><input id="ra-ref" name="ref" type="text" required placeholder="e.g. Office book 2, No. 58" /></div>
+      <div className="grid2 pp-row" style={{ gap: 10 }}>
+        <div className="form-row"><label htmlFor="ra-pf">Paid for: from <small className="opt">(optional)</small></label><input id="ra-pf" name="periodFrom" type="date" /></div>
+        <div className="form-row"><label htmlFor="ra-pt">to</label><input id="ra-pt" name="periodTo" type="date" /></div>
+      </div>
       <div className="m-actions"><CloseBtn /><Submit>Record payment</Submit></div></form></ModalShell>; }
       if (cur().role === 'manager') { const b = bankOf(cur().proj.bank); return <ModalShell title="Enter a payment"><form action={act.recordPaymentAction} style={col}>{hidden(o)}
       <div className="callout">A payment {o.name} made to you in cash, or by bank transfer into Minawa&apos;s account. It counts at once: {o.name}&apos;s balance changes and the receipt opens for you to send on WhatsApp straight away. The Accountant then confirms he received the money. {o.name} owes {rs(Math.max(0, bal))}.</div>
@@ -208,6 +212,10 @@ export function OwnerModal({ m, o }: { m: string; o: Owner }) {
       </fieldset> : null}
       <div className="form-row"><label htmlFor="rp-amt">Amount (Rs)</label><input id="rp-amt" name="amt" type="number" min="1" step="1" required defaultValue={Math.max(0, bal) || ''} /></div>
       {guard(o)}
+      <div className="grid2 pp-row" style={{ gap: 10 }}>
+        <div className="form-row"><label htmlFor="rp-pf">Paid for: from <small className="opt">(optional)</small></label><input id="rp-pf" name="periodFrom" type="date" /></div>
+        <div className="form-row"><label htmlFor="rp-pt">to</label><input id="rp-pt" name="periodTo" type="date" /></div>
+      </div>
       <div className="form-row rp-cash"><label htmlFor="rp-ref">Receipt number given</label><input id="rp-ref" name="ref" type="text" placeholder="e.g. Office book 2, No. 58" /></div>
       <div className="form-row rp-bank"><label htmlFor="rp-txn">Bank transaction ID</label><input id="rp-txn" name="txn" type="text" maxLength={80} placeholder="e.g. FT2611180042 or the IBFT reference" /></div>
       <div className="rp-bank">{photoStore() ? <PhotoField pid={cur().project} owner={o.id} label="Photo of the transfer" hint="The customer's phone screen showing the transfer, or the bank slip. Take it with the camera or choose it from the phone; it is kept with the payment." />

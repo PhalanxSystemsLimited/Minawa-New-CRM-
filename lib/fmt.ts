@@ -55,6 +55,12 @@ export const dayIn = (p: string, day: number) => `${p}-${String(Math.min(day, di
 
 /** The months a payment is for (26 Nov 2026): "November 2026", "Oct – Dec 2026", "Nov 2026 – Jan 2027". */
 export function periodText(from?: string | null, to?: string | null) {
+  // 8 Dec 2026: a payment's period can be full dates (the accountant's Record a payment): "1 Sep – 1 Oct 2026".
+  if (from && /^\d{4}-\d{2}-\d{2}$/.test(from)) {
+    const t = to && /^\d{4}-\d{2}-\d{2}$/.test(to) && to > from ? to : from, d = (x: string) => `${+x.slice(8)} ${MON[+x.slice(5, 7) - 1]}`;
+    if (t === from) return `${d(from)} ${from.slice(0, 4)}`;
+    return from.slice(0, 4) === t.slice(0, 4) ? `${d(from)} – ${d(t)} ${t.slice(0, 4)}` : `${d(from)} ${from.slice(0, 4)} – ${d(t)} ${t.slice(0, 4)}`;
+  }
   if (!from || !/^\d{4}-\d{2}$/.test(from)) return '';
   const t = to && /^\d{4}-\d{2}$/.test(to) && to > from ? to : from, m = (p: string) => MON[+p.slice(5, 7) - 1];
   if (t === from) return fm(from);
