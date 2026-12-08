@@ -72,7 +72,7 @@ export function SetupWorkspace({ s, staff, sp }: { s: State; staff: Staff; sp: R
       {!flats.length ? <div className="callout warn"><div>Add the apartments first. <Go href={`${base}?st=flats`} className="link-btn">Apartments</Go></div></div> : null}
       {act.length ? <div className="tbl-wrap"><table className="cq-tbl"><thead><tr><th>Apartment</th><th>Customer</th><th>WhatsApp</th><th>Possession</th><th className="r">Owed before</th><th className="r">Monthly</th><th></th></tr></thead><tbody>
         {act.map(o => { const bal = (o.opening || 0) - (o.credit || 0); return <tr key={o.id}><td><b>{o.apt}</b><div className="cell-sub">{o.type}</div></td><td>{o.name}<div className="cell-sub">{custId(o)}</div></td>
-          <td>{o.phone || <span className="tag warn">none</span>}</td><td>{o.possessionKnown ? fd(o.possession) : <span className="cell-sub">not set (due on the 1st)</span>}</td>
+          <td>{o.phone || <span className="tag warn">none</span>}</td><td>{o.possessionKnown ? fd(o.possession) : <span className="cell-sub">not on file</span>}</td>
           <td className="r num">{bal < 0 ? `${rs(-bal)} advance` : rs(bal)}</td><td className="r num">{rs(o.rate || rateFor(o.type, S.today))}{o.generator ? <div className="cell-sub">+ generator</div> : null}</td>
           <td className="r"><Go href={`${base}?st=customers&nc=${o.id}`} className="btn sm">Edit</Go></td></tr>; })}
       </tbody></table></div> : flats.length ? <p className="cell-sub">No customers yet. Add each one with the apartment they have and what they owe from before.</p> : null}
@@ -92,7 +92,7 @@ export function SetupWorkspace({ s, staff, sp }: { s: State; staff: Staff; sp: R
           {admin ? null : <div className="form-row su-wide"><label htmlFor="su-gw">Note for the Admin (optional)</label><input id="su-gw" name="why" maxLength={200} placeholder="e.g. All customers from the office list are in" /></div>}
           <Submit className="btn primary">{admin ? 'Start billing' : 'Ask the Admin to start billing'}</Submit></form>}
       {lastAns && !pend ? <p className="cell-sub">Last request: {lastAns.status === 'rejected' ? 'rejected' : lastAns.status === 'changes' ? 'sent back' : lastAns.status} by {lastAns.decidedByName}{lastAns.reply ? `: "${lastAns.reply}"` : ''}.</p> : null}
-      <p className="cell-sub">Once billing starts, each customer&apos;s first bill goes out {s.settings.rules.billLead} days before their due date (their possession day, or the 1st without one), as in the other buildings. You can keep adding customers afterwards with New possession.</p>
+      <p className="cell-sub">Once billing starts, every customer is due on 1 January by default, then by their plan, as in the other buildings; each bill due on the 1st goes out on the 15th of the month before. You can keep adding customers afterwards with New possession.</p>
     </div> : null}
 
     {newOne || editing ? <ModalShell title={editing ? `Edit ${editing.apt} · ${editing.name}` : 'Add a customer'} closeKeys={['nc', 'apt', 't']}>

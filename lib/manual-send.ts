@@ -4,7 +4,7 @@
 // Everything here runs inside the engine (use(s, …)).
 import { bankOf } from './bank';
 import type { Message, Owner } from './types';
-import { cur, balance, duesBreakdown, billsOf, unpaidMaint, periodLabel, ownerById, feePct, fineOffer, utilKind, isUtilBill, elecDue, noWa, noWaWhy, waName, waPhone } from './engine';
+import { cur, balance, duesBreakdown, billsOf, unpaidMaint, periodLabel, ownerById, feePct, fineOffer, utilKind, isUtilBill, elecDue, noWa, noWaWhy, waName, waPhone, nextDueText } from './engine';
 import { rs, fd, fm, fill, addDays, periodText } from './fmt';
 import { yearsText } from './requests';
 import { intl } from './dispatch';
@@ -145,6 +145,7 @@ export function compose(o: Owner, type: Exclude<SendType, 'queue'>, d: string, t
       `*Remaining balance: ${after > 0 ? rs(after) : after < 0 ? `Rs 0 (advance credit ${rs(-after)})` : 'Rs 0, all paid up'}*`,
       // 26 Nov 2026: what is left, year by year (what is left of one year carries into the next year's balance).
       after > 0 && balance(o) === after && yearsText(o) ? `_Of which ${yearsText(o)}_` : null,
+      `• Next due date: *${nextDueText(o)}*`,
       l ? payBlock() : null, foot());
     return out('receipt', 'Payment received', text, { kind: 'receipt', id: p.id });
   }
@@ -213,8 +214,8 @@ export function pendingGroups(filter?: (m: Message) => boolean) {
 /** To do: the messages waiting to be sent by hand, in groups (bills, the reminders on the 3rd and 7th…). */
 export const TODO_GROUPS: { key: string; label: string; hint: string; kinds: string[] }[] = [
   { key: 'receipt', label: 'Receipts to send', hint: 'Payments just received: send each customer their receipt (PDF) straight away', kinds: ['receipt'] },
-  { key: 'bill', label: 'Monthly bills', hint: 'First alert: the bill made on the customer\'s billing date', kinds: ['bill'] },
-  { key: 'reminder', label: 'Reminders', hint: 'Unpaid bills, on the 3rd and 7th of the due month', kinds: ['reminder'] },
+  { key: 'bill', label: 'Bills', hint: 'Made on the 15th, due on the 1st (or the customer\'s own date)', kinds: ['bill'] },
+  { key: 'reminder', label: 'Reminders', hint: 'Dues to pay by the due date: on 15 December, old arrears and bills due 1 January', kinds: ['reminder'] },
   { key: 'notice', label: 'Late payment warnings', hint: 'Unpaid 15 days after the due date: add the fine if you decide to', kinds: ['notice'] },
   { key: 'link', label: 'Dues messages', hint: 'Updated dues and how to pay', kinds: ['link'] },
   { key: 'other', label: 'Notices and messages', hint: 'Maintenance notices and announcements', kinds: ['alert', 'announcement', 'info', 'statement', 'reply'] }

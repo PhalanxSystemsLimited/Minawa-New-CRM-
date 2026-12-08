@@ -61,10 +61,19 @@ export const promiseOn = (o: Owner, d: string) => !!o.promiseUntil && d <= o.pro
 export const isAdmin = () => S.role === 'admin';
 export const goLive = () => S.goLive;
 /** Opening balances (arrears from the accountant's sheet) fall due with the first bill, not on go-live day. */
-/** The first bill day: the bill day of the go-live month (billing is for the month just used). */
-export const firstBillDate = () => R().startOn || billDateOf(S.goLive.slice(0, 7));
-/** Old arrears fall due with the first bill, so nothing is fined or flagged before billing starts. */
-export const openingDue = () => dueAfter(firstBillDate(), R().dueDays);
+// 8 Dec 2026: every customer is due on 1 January by default (their schedule runs from it: the 1st of every month,
+// every 3 months, or every 1 January, by plan), and 1 January of the go-live year is when the year before and all
+// older arrears fall due (the opening balance). Each bill for a due date on the 1st goes out on the 15th of the month
+// before. On that day (15 December for a 1 January go-live) every customer with anything to pay gets a reminder
+// with their old arrears and bills, waiting in the accountant's To do.
+/** The default schedule: 1 January of the go-live year. */
+export const defaultDueFrom = () => `${S.goLive.slice(0, 4)}-01-01`;
+/** The day a bill (or reminder) goes out for a due date: the 15th of the month before when due on the 1st, otherwise `billLead` days before. */
+export const billOnFor = (due: string) => due.slice(8) === '01' ? `${addMonths(due.slice(0, 7), -1)}-15` : addDays(due, -R().billLead);
+/** Old arrears fall due on the first 1st of a month from go-live (1 January), unless an old go-live statement date is set. */
+export const openingDue = () => R().startOn ? dueAfter(R().startOn!, R().dueDays) : S.goLive.slice(8) === '01' ? S.goLive : `${nextMonth(S.goLive.slice(0, 7))}-01`;
+/** The go-live reminder day: 15 December for a 1 January go-live (or the old statement date when one is set). */
+export const firstBillDate = () => R().startOn || billOnFor(openingDue());
 /** Day `day` of the month after date d. */
 const dueAfter = (d: string, day: number) => dayIn(nextMonth(d.slice(0, 7)), day);
 
@@ -197,18 +206,20 @@ export const noWaWhy = (o: Owner) => tenantOn(o) ? 'No WhatsApp number for the t
 // 7 Dec 2026: a customer's own schedule (o.dueFrom, set with "Due date for this customer"): due dates fall on that date and
 // every plan period after it, and k = 1 is that date. The first period after it is set runs from the day after the last
 // bill (nothing billed twice, no days skipped) to the day before that date, charged by the day.
-export const dueDayOf = (o: Owner) => o.dueFrom ? +o.dueFrom.slice(8) : o.possessionKnown ? +o.possession.slice(8) : 1;
+/** The date a customer's schedule runs from: their own (set with "Due date for this customer") or 1 January (8 Dec 2026). */
+export const dueFromOf = (o: Owner) => o.dueFrom || defaultDueFrom();
+export const dueDayOf = (o: Owner) => +dueFromOf(o).slice(8);
 const planN = (o: Owner) => PLAN_MONTHS[o.plan || 'monthly'] || 1;
-const seriesMonth = (o: Owner) => o.dueFrom ? addMonths(o.dueFrom.slice(0, 7), -planN(o)) : o.possessionKnown ? o.possession.slice(0, 7) : S.goLive.slice(0, 7);
-/** The k-th due date (k = 0: the start of the series, the possession date itself; with the customer's own schedule, k = 1 is its date). */
-export const dueK = (o: Owner, k: number) => k === 0 && o.possessionKnown && !o.dueFrom ? o.possession : dayIn(addMonths(seriesMonth(o), k * planN(o)), dueDayOf(o));
+const seriesMonth = (o: Owner) => addMonths(dueFromOf(o).slice(0, 7), -planN(o));
+/** The k-th due date: k = 1 is the schedule's date, then one plan period apart. */
+export const dueK = (o: Owner, k: number) => dayIn(addMonths(seriesMonth(o), k * planN(o)), dueDayOf(o));
 export interface Slot { k: number; from: string; to: string; due: string; billOn: string; days: number; full: number }
 /** One billing period: the days it covers (cut at go-live and possession), its due date and the day its bill is made. */
 export function slotOf(o: Owner, k: number): Slot | null {
   const start = dueK(o, k - 1), due = dueK(o, k), to = addDays(due, -1);
   let from = start;
   // The first period of a customer's own schedule reaches back to the first day not billed yet (charged by the day).
-  if (o.dueFrom && k === 1) { const lb = lastBilled(o), earliest = lb ? addDays(lb, 1) : o.firstBill && o.possessionKnown ? o.possession : S.goLive; if (earliest < from) from = earliest; }
+  if (k === 1) { const lb = lastBilled(o), earliest = lb ? addDays(lb, 1) : o.firstBill && o.possessionKnown ? o.possession : S.goLive; if (earliest < from) from = earliest; }
   // Customers already on the office lists are charged from go-live (earlier months are in their opening balance);
   // possessions recorded in the CRM (firstBill set) from their possession date.
   if (!o.firstBill && S.goLive > from) from = S.goLive;
@@ -216,7 +227,7 @@ export function slotOf(o: Owner, k: number): Slot | null {
   if (o.billFrom && o.billFrom > from) from = o.billFrom;   // billing turned on later: nothing before it
   const lb = lastBilled(o); if (lb && lb >= from) from = addDays(lb, 1);
   if (from > to) return null;
-  return { k, from, to, due, billOn: addDays(due, -R().billLead), days: diff(due, from), full: Math.max(1, diff(due, start)) };
+  return { k, from, to, due, billOn: billOnFor(due), days: diff(due, from), full: Math.max(1, diff(due, start)) };
 }
 let billKeys: { arr: Bill[]; len: number; set: Set<string>; last: Map<string, string> } | null = null;
 function keys() {
@@ -234,19 +245,30 @@ const billedSlot = (o: Owner, due: string) => keys().set.has(`${o.id}|${due}`);
  *  (and with it the due day) never bills the same days twice. */
 const lastBilled = (o: Owner) => keys().last.get(o.id) || null;
 /** The first period worth looking at: the one that reaches go-live. */
-const firstK = (o: Owner) => o.dueFrom || o.firstBill ? 1 : Math.max(1, Math.floor(monthsBetween(seriesMonth(o), S.goLive.slice(0, 7)) / planN(o)));
+const firstK = (_o: Owner) => 1;
 /** Periods whose bill is due to be made on or before day d and isn't made yet (oldest first; catches up missed days). */
 export function slotsDue(o: Owner, d: string): Slot[] {
   if (o.status !== 'active' || o.exempt || o.possession > d) return [];
   const out: Slot[] = [];
   for (let k = firstK(o); k < firstK(o) + 400; k++) {
     const due = dueK(o, k);
-    if (addDays(due, -R().billLead) > d) break;
+    if (billOnFor(due) > d) break;
     const sl = slotOf(o, k);
     if (sl && !billedSlot(o, sl.due)) out.push(sl);
   }
   return out;
 }
+/** When the customer's money is next due (8 Dec 2026, on receipts): with something owed, the earliest unpaid due date
+ *  (old arrears: 1 January); paid up, the next bill's due date. */
+export function nextDueOf(o: Owner): { date: string | null; overdue: boolean; owed: boolean } {
+  const owed = balance(o) > 0;
+  if (owed) {
+    const ds = [...((o.openingLeft || 0) > 0 ? [openingDue()] : []), ...billsOf(o).filter(b => b.net - b.paid > 0).map(b => b.dueDate)].sort();
+    const d = ds[0] || null; return { date: d, overdue: !!d && d < S.today, owed };
+  }
+  const sl = nextSlotFor(o); return { date: sl ? sl.due : null, overdue: false, owed };
+}
+export const nextDueText = (o: Owner) => { const n = nextDueOf(o); return !n.date ? '—' : n.overdue ? `Overdue since ${fd(n.date)}` : `${fd(n.date)}${n.owed ? '' : ' (next bill)'}`; };
 /** The next period still to be billed (its bill date may be today or later). */
 export function nextSlotFor(o: Owner, from = S.today): Slot | null {
   if (o.status !== 'active') return null;
@@ -588,9 +610,9 @@ function sendStatement(o: Owner, d: string) {
   if (bal <= 0) return;
   const bd = duesBreakdown(o), due = openingDue();
   const vars = { name: first(waName(o)), apt: o.apt, ...bdVars(bd), total: rs(bal), due: fd(due) };
-  pushMsg(o, d, t, { kind: 'bill', title: 'Statement · dues to date', text: fill(S.templates.reminder.text, vars), tpl: 'reminder', vars, pdf: { kind: 'statement', id: o.id } });
-  log(d, t, 'bill', `Statement for ${o.apt}: ${rs(bal)} owed at go-live, due ${fd(due)}`, o.id);
-  if (!noWa(o)) log(d, t, 'message', `Statement ready to send to ${o.apt} (Send on WhatsApp)`, o.id);
+  pushMsg(o, d, t, { kind: 'reminder', title: `Reminder · dues by ${fd(due)}`, text: fill(S.templates.reminder.text, vars), tpl: 'reminder', vars, pdf: { kind: 'statement', id: o.id } });
+  log(d, t, 'bill', `Reminder for ${o.apt}: ${rs(bal)} (old arrears and bills) due ${fd(due)}`, o.id);
+  if (!noWa(o)) log(d, t, 'message', `Reminder ready to send to ${o.apt} (Send on WhatsApp)`, o.id);
 }
 function sendOpeningNotice(o: Owner, d: string) {
   const bal = balance(o), t = '11:00', final = addDays(openingDue(), R().flagDays);
@@ -622,8 +644,8 @@ export function remindToday(b: Bill, d: string) {
  *  day after the due date and a flag `flagDays` later. Customers on an approved instalment plan follow the plan. */
 const openingOwed = (o: Owner) => !o.instalments && (o.openingLeft || 0) > 0;
 export function openingEvent(o: Owner, d: string): 'statement' | 'remind' | 'notice' | 'flag' | null {
-  const st = R().startOn;
-  if (!st || o.status !== 'active' || o.exempt) return null;
+  const st = firstBillDate();
+  if (o.status !== 'active' || o.exempt) return null;
   if (d === st) return balance(o) > 0 ? 'statement' : null;
   if (!openingOwed(o) || d < st) return null;
   if (d === addDays(openingDue(), R().warnAfter)) return 'notice';   // late-payment warning for old arrears

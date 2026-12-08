@@ -32,7 +32,7 @@ export function DuePreview({ billLead, warnAfter, fromDay, today }: { billLead: 
     <div className="du-h">The schedule</div>
     <table className="du-tbl"><thead><tr><th>Due date</th><th>Bill goes out</th><th>Late warning</th><th>Covers</th></tr></thead><tbody>
       {dues.map((d, i) => { const from = i === 0 ? (fromDay > first ? fromDay : first) : addMonthsDay(v.d, (i - 1) * n);
-        return <tr key={d}><td><b>{fd(d)}</b></td><td>{fd(addDays(d, -billLead))}</td><td>{fd(addDays(d, warnAfter))}</td><td className="cell-sub">{from < d ? `${fd(from)} – ${fd(addDays(d, -1))}` : 'already billed'}</td></tr>; })}
+        return <tr key={d}><td><b>{fd(d)}</b></td><td>{fd(d.slice(8) === '01' ? `${addMonthsDay(d, -1).slice(0, 7)}-15` : addDays(d, -billLead))}</td><td>{fd(addDays(d, warnAfter))}</td><td className="cell-sub">{from < d ? `${fd(from)} – ${fd(addDays(d, -1))}` : 'already billed'}</td></tr>; })}
     </tbody></table>
     <p className="cell-sub" style={{ margin: '8px 0 0' }}>Then every {n === 1 ? 'month' : n === 12 ? 'year' : `${n} months`} on the same day. {fromDay < start ? `The first bill also covers the days from ${fd(fromDay)} not billed yet, charged by the day. ` : ''}{catchUp ? 'This date has passed: its bill is made on the next daily run. ' : ''}Bills already made stay as they are.</p>
   </div>;

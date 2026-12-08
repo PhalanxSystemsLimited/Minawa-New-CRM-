@@ -21,7 +21,7 @@ import { intl } from '@/lib/dispatch';
 import { waTestNumber } from '@/lib/whatsapp';
 import { PhotoField } from '../PhotoField';
 import { AmountGuard } from '../AmountGuard';
-import { payLimits, noWa, waName, waPhone, tenantOn, nextSlotFor, dueDayOf } from '@/lib/engine';
+import { payLimits, noWa, waName, waPhone, tenantOn, nextSlotFor, dueDayOf, billOnFor } from '@/lib/engine';
 import { DuePreview } from '../DuePreview';
 /** The amount checks under an amount field (21 Nov 2026). */
 const guard = (o: Owner) => { const l = payLimits(o); return <AmountGuard owed={l.owed} cap={l.cap} who={o.name} />; };
@@ -157,7 +157,7 @@ export function OwnerModal({ m, o }: { m: string; o: Owner }) {
       const lastTo = billsOf(o).filter(b => b.months > 0 && b.covTo).map(b => b.covTo as string).sort().pop();
       const fromDay = lastTo ? addDays(lastTo, 1) : o.firstBill && o.possessionKnown ? o.possession : (S.goLive > o.possession ? S.goLive : o.possession);
       return <ModalShell title="Due date for this customer"><form action={dueAction} style={col}>{hidden(o)}
-      <div className="callout">For {o.name} only. Pick the next date the maintenance is due and how often after that. Each bill goes out {r.billLead} days before its due date, reminders follow, and the late warning comes {r.warnAfter} days after it. Now: {o.dueFrom ? 'their own due date' : `due on the ${ord(dueDayOf(o))} (the possession day)`}{sl ? `, next due ${fd(sl.due)}` : ''}, {PLAN_LABEL[plan].toLowerCase()}.</div>
+      <div className="callout">For {o.name} only. Pick the next date the maintenance is due and how often after that. A bill due on the 1st goes out on the 15th of the month before (other days: {r.billLead} days before), and the late warning comes {r.warnAfter} days after the due date. Now: {o.dueFrom ? 'their own due date' : 'the default schedule from 1 January'}{sl ? `, next due ${fd(sl.due)}` : ''}, {PLAN_LABEL[plan].toLowerCase()}.</div>
       <div className="grid2">
         <div className="form-row"><label htmlFor="du-d">Next due date</label><input id="du-d" name="dueFrom" type="date" required defaultValue={sl?.due || ''} min={o.possessionKnown ? addDays(o.possession, 1) : addDays(S.today, -366)} max={addDays(S.today, 3 * 366)} /></div>
         <div className="form-row"><label htmlFor="du-p">Then a bill every</label><select id="du-p" name="plan" defaultValue={plan}>
@@ -368,14 +368,14 @@ export { sortedPayments };
 /** New possession (21 Nov 2026): the customer takes an EMPTY flat picked from the building's list (a small window
  *  with a search box), with their details from the CNIC. Billing starts from the possession date. */
 export function PossessionModal({ preset = '', back = '' }: { preset?: string; back?: string } = {}) {
-  // 26 Nov 2026: the wording follows the billing rule (due on the possession day, each bill billLead days before it).
-  const S = cur(), types = baseTypes(), lead = S.settings.rules.billLead, due1 = dayIn(addMonths(S.today.slice(0, 7), 1), +S.today.slice(8)), ex = addDays(due1, -lead);
+  // 8 Dec 2026: the wording follows the billing rule (due on the 1st by the plan; each bill goes out on the 15th before).
+  const S = cur(), types = baseTypes(), due1 = `${addMonths(S.today.slice(0, 7), 1)}-01`, ex0 = billOnFor(due1), ex = ex0 < S.today ? S.today : ex0;
   const all = flatList(), empty = emptyFlats().map(f => ({ apt: f.apt, block: f.block, floor: f.floor, type: f.type, plan: f.plan || '', status: f.status === 'new' ? 'new' as const : 'vacant' as const,
     note: f.status === 'new' ? 'never possessed' : `${f.lastName ? `${f.lastName} left` : 'empty'}${f.leftOn ? ` on ${fd(f.leftOn)}` : ''}` }));
   const pre = empty.find(f => f.apt.toUpperCase() === preset.toUpperCase()) || null;
   const closeKeys = ['m', 'flat', 'pp'];
   return <ModalShell title={`New possession · ${S.proj.name}`} wide closeKeys={closeKeys}><form action={possessionAction} style={col}><input type="hidden" name="pid" value={S.project} />{back ? <input type="hidden" name="back" value={back} /> : null}
-    <div className="callout">The customer takes an available apartment. Billing starts on the possession date: the first month is charged from that day. It is due on the possession day every month (or every 3, 6 or 12 months, by the plan), and each bill goes out {lead} days before its due date (possession today, monthly: first bill {fd(ex)}, due {fd(due1)}). The apartment type comes from the apartment; another type needs the Admin&apos;s approval.</div>
+    <div className="callout">The customer takes an available apartment. Billing starts on the possession date: the first period is charged from that day, by the day. Dues fall on the 1st: every month, every 3 or 6 months, or every 1 January, by the plan, and each bill goes out on the 15th of the month before (possession today, monthly: first bill {fd(ex)}, due {fd(due1)}). The apartment type comes from the apartment; another type needs the Admin&apos;s approval.</div>
     {isAdmin() ? null : <div className="callout warn"><div>The Admin approves the possession first. Until then the apartment shows as booked, isn&apos;t billed and gets no reminders.</div></div>}
     <h4 className="form-h">1 · The apartment</h4>
     <FlatPicker flats={empty} total={all.length} admin={isAdmin()} initial={pre} types={types.map(t => [t, `${t} · ${rs(rateFor(t, S.today))} a month`] as [string, string])} />

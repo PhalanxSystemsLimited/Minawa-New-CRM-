@@ -9,7 +9,7 @@ import { PLAN_LABEL, isPlan } from './types';
 import { blankOwner } from './seed';
 import { normPhone } from './importer';
 import { cur, log, at, nid, ownerById, balance, nextPeriodFor, rateOf, cardRate, billDateOf, hasGenerator, waive, rateTypes, rateFor, resyncFines,
-  sendDues, pushMsg, quietly, runDaily, nextBillFor, anchorOf, reversePayment, correctCurrentBill, dueDayOf, leaveFigures, finalizeLeave, unitOf, periodLabel, isUtilBill, nextSlotFor } from './engine';
+  sendDues, pushMsg, quietly, runDaily, nextBillFor, anchorOf, reversePayment, correctCurrentBill, dueDayOf, leaveFigures, finalizeLeave, unitOf, periodLabel, isUtilBill, nextSlotFor, firstBillDate } from './engine';
 import { fd, fm, rs, ord, addDays, diff } from './fmt';
 import { keepCustIds, nextCustId, flatByApt, flatList } from './people';
 import { finalElec, billFinal, meterMode, hasFine, addElecFine } from './meter';
@@ -19,7 +19,7 @@ export const EVERY: Record<Plan, string> = { monthly: 'every month', quarterly: 
 /** A customer's schedule now, in words: "next due 1 Mar 2027, every year" (their own date) or "due on the 10th, every month". */
 export function scheduleNow(o: Owner) {
   const sl = nextSlotFor(o), every = EVERY[o.plan || 'monthly'];
-  return `${o.dueFrom ? 'own due date' : `due on the ${ord(dueDayOf(o))}`}${sl ? `, next due ${fd(sl.due)}` : ''}, ${every}`;
+  return `${o.dueFrom ? 'own due date' : 'default schedule from 1 January'}${sl ? `, next due ${fd(sl.due)}` : ''}, ${every}`;
 }
 
 export const KIND_LABEL: Record<ApprovalKind, string> = { elecfine: 'Electricity late fine', discount: 'Discount', generator: 'Generator charges', plan: 'Billing plan', rate: 'Monthly fee', adjust: 'Adjustment',
@@ -87,8 +87,8 @@ function describeRaw(o: Owner | null, kind: ApprovalKind, c: Record<string, unkn
     case 'reverse': { const p = cur().payments.find(x => x.id === String(c.pid));
       return { summary: `Reverse payment ${p ? `${p.receipt} of ${rs(p.amount)} (${fd(p.d)})` : String(c.pid)}: ${String(c.reason || '')}`, before: p ? `Counted: ${rs(p.amount)} cash, receipt ${p.receipt}` : 'Payment not found' }; }
     case 'posdate': { const pd = String(c.possession);
-      if (o?.dueFrom) return { summary: `Possession date ${fd(pd)}; the customer's own due date stays (${scheduleNow(o)})`, before: o.possessionKnown ? `Possession ${fd(o.possession)}` : 'No possession date on file' };
-      return { summary: `Possession date ${fd(pd)}: due on the ${ord(+pd.slice(8))} from the next bill`, before: o ? (o.possessionKnown ? `Possession ${fd(o.possession)}, due on the ${ord(dueDayOf(o))}` : 'No possession date on file, due on the 1st') : '' }; }
+      if (o) return { summary: `Possession date ${fd(pd)}; the due date stays (${scheduleNow(o)})`, before: o.possessionKnown ? `Possession ${fd(o.possession)}` : 'No possession date on file' };
+      return { summary: `Possession date ${fd(pd)}`, before: '' }; }
     case 'due': if (c.dueFrom) return { summary: `Next due date ${fd(String(c.dueFrom))}, then ${EVERY[c.plan as Plan] || 'every month'}`, before: o ? scheduleNow(o) : '' };
       return { summary: `Due on the ${ord(num(c.dueDay))} of the month after each bill`, before: o?.dueDay ? `Due on the ${ord(o.dueDay)}` : 'The project\'s due date' };
     case 'rules': { const d = rulesDiff(c as unknown as RulesChange); return { summary: `Billing schedule: ${d.map(x => x[1]).join('; ') || 'no change'}`, before: d.map(x => x[0]).join('; ') || 'the same' }; }
@@ -300,12 +300,11 @@ export function applyChange(o: Owner | null, kind: ApprovalKind, c: Record<strin
       return `Payment ${p.receipt} reversed; ${o.apt} owes ${rs(balance(o))} again`;
     }
     case 'posdate': {
-      const pd = String(c.possession), was = o.possessionKnown ? fd(o.possession) : 'not on file', wasDay = dueDayOf(o);
+      const pd = String(c.possession), was = o.possessionKnown ? fd(o.possession) : 'not on file';
       o.possession = pd; o.possessionKnown = true; if (o.firstBill) o.firstBill = addDays(pd, S.settings.rules.graceDays ?? 25);
-      const text = o.dueFrom ? `Possession date set by ${who}: ${was} → ${fd(pd)}. The customer's own due date stays (${scheduleNow(o)}).`
-        : `Possession date set by ${who}: ${was} → ${fd(pd)}. Due on the ${ord(dueDayOf(o))} (was the ${ord(wasDay)}) from the next bill; bills already made stay as they are.`;
+      const text = `Possession date set by ${who}: ${was} → ${fd(pd)}. The due date stays (${scheduleNow(o)}).`;
       o.notes.push({ d, by: who, text }); log(d, t, 'admin', `${o.apt}: ${text}`, o.id);
-      return o.dueFrom ? 'Possession date saved; the due date set for this customer stays' : `Possession date saved; due on the ${ord(dueDayOf(o))} from the next bill`;
+      return 'Possession date saved; the due date stays';
     }
     case 'due': if (c.dueFrom) {
       const was = scheduleNow(o), D = String(c.dueFrom), plan = c.plan as Plan, r = S.settings.rules;
@@ -509,7 +508,7 @@ function goLive(g: string, who: string): string {
   }
   // From today the daily run carries on. A start in the past: the bills for the days since are made now, quietly
   // (nothing is sent for them), as an import does.
-  const yest = addDays(d, -1), from = addDays(g, -(S.settings.rules.billLead ?? 16));
+  const yest = addDays(d, -1), lead = addDays(g, -(S.settings.rules.billLead ?? 16)), from = firstBillDate() < lead ? firstBillDate() : lead;   // from the go-live reminder day (15 Dec for 1 Jan)
   if (from <= yest) quietly(() => { for (let x = from; x <= yest; x = addDays(x, 1)) { S.today = x; runDaily(x); } S.today = d; });
   S.settings.lastRun = yest;
   log(d, t, 'job', `Billing started for ${S.proj.name} from ${fm(g.slice(0, 7))} (${plural(n, 'customer')}), approved by ${who}`);

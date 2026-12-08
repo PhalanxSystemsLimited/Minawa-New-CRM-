@@ -47,15 +47,15 @@ export default async function Overview({ params, searchParams }: { params: Promi
       </div>
       <div className="lv-layout"><div className="lv-main">
       <section className="lv-money lv-ov">
-        {firstBill ? <div className="lv-target"><div className="l">BILLING STARTS</div>
-          <div className="lv-next-r big"><CalBadge date={firstBill} /><div><b className="H">{Math.max(0, diff(firstBill, S.today))} days to go</b><small>{S.settings.rules.startOn ? <>On {fd(firstBill)} at {hour12(S.settings.rules.sendHour)} every customer with a balance gets a statement, due {fd(openingDue())}. Monthly charges start in {fm(S.goLive.slice(0, 7))}.</> : <>The first bill goes out on {fd(firstBill)} at {hour12(S.settings.rules.sendHour)}, for {fm(S.goLive.slice(0, 7))}</>}</small></div></div>
-          {(() => { const r = S.settings.rules, open = act.reduce((a, o) => a + (o.opening || 0), 0), rec = Math.max(0, open - arrears), rp = open ? Math.round(100 * rec / open) : 0, onBill = S.settings.rules.startOn ? act.filter(o => balance(o) > 0).length : act.filter(o => o.possession <= firstBill).length;
+        {firstBill ? <div className="lv-target"><div className="l">FIRST REMINDERS</div>
+          <div className="lv-next-r big"><CalBadge date={firstBill} /><div><b className="H">{Math.max(0, diff(firstBill, S.today))} days to go</b><small><>On {fd(firstBill)} at {hour12(S.settings.rules.sendHour)} every customer with something to pay gets a reminder with their old arrears and bills, due {fd(openingDue())}, waiting in the accountant&apos;s To do. Monthly charges start in {fm(S.goLive.slice(0, 7))}.</></small></div></div>
+          {(() => { const r = S.settings.rules, open = act.reduce((a, o) => a + (o.opening || 0), 0), rec = Math.max(0, open - arrears), rp = open ? Math.round(100 * rec / open) : 0, onBill = act.filter(o => !o.exempt && balance(o) > 0).length;
             return <>
-              <div className="lv-mini-cycle lv-pre-cyc"><span><b>{fds(firstBill)}</b>{r.startOn ? 'Statement' : 'Bill'}</span><span><b>{fds(openingDue())}</b>Due</span><span><b>{fds(addDays(openingDue(), r.warnAfter))}</b>Late warning</span><span><b>{r.feePct}%</b>Fine after</span></div>
+              <div className="lv-mini-cycle lv-pre-cyc"><span><b>{fds(firstBill)}</b>Reminder</span><span><b>{fds(openingDue())}</b>Due</span><span><b>{fds(addDays(openingDue(), r.warnAfter))}</b>Late warning</span><span><b>{r.feePct}%</b>Fine after</span></div>
               <div className="lv-pre">
                 {open ? <div><span className="lv-pre-h"><KIcon icon="bank" tone="teal" /><span className="k">Old arrears recovered</span></span><b className="H"><Num v={rec}>{rs(rec)}</Num> <small>of {rs(open)}</small></b><div className="lv-bar g"><span style={{ width: `${Math.min(100, rp)}%` }}></span></div><small>{rp}% recovered so far</small></div>
                   : <div><span className="lv-pre-h"><KIcon icon="bank" tone="teal" /><span className="k">Old arrears</span></span><b className="H">None</b><small>No earlier dues were brought in</small></div>}
-                <div><span className="lv-pre-h"><KIcon icon="users" tone="violet" /><span className="k">{r.startOn ? 'Get a statement' : 'On the first bill'}</span></span><b className="H"><Num v={onBill}>{onBill}</Num> <small>flat{onBill === 1 ? '' : 's'} of {act.length}</small></b><div className="lv-bar a"><span style={{ width: `${act.length ? Math.round(100 * onBill / act.length) : 0}%` }}></span></div><small>{act.length - onBill ? (r.startOn ? `${act.length - onBill} owe nothing` : `${act.length - onBill} get possession later`) : 'Every apartment is included'}</small></div>
+                <div><span className="lv-pre-h"><KIcon icon="users" tone="violet" /><span className="k">Get a reminder</span></span><b className="H"><Num v={onBill}>{onBill}</Num> <small>flat{onBill === 1 ? '' : 's'} of {act.length}</small></b><div className="lv-bar a"><span style={{ width: `${act.length ? Math.round(100 * onBill / act.length) : 0}%` }}></span></div><small>{act.length - onBill ? (r.startOn ? `${act.length - onBill} owe nothing` : `${act.length - onBill} get possession later`) : 'Every apartment is included'}</small></div>
               </div></>; })()}
           <div className="lv-sub"><span>Until then, payments go to old arrears: <b>{rs(arrears)}</b></span></div></div>
           : <div className="lv-target"><div className="l">{monName.toUpperCase()} TARGET <Go href={`${P}?m=target`} className="htg-link">Breakdown</Go></div>
@@ -92,20 +92,20 @@ export default async function Overview({ params, searchParams }: { params: Promi
         // The billing cycle: what the next run will do, and the jobs that are the accountant's.
         const r = S.settings.rules, soonest = nextBillOf(S.owners, addDays(S.today, S.settings.lastRun === S.today ? 1 : 0)), next = firstBill && firstBill < soonest ? firstBill : soonest, np = next.slice(0, 7);
         const flats = apartments().filter(o => o.status === 'active' && o.possession <= next);
-        const stmt = !!firstBill && next === firstBill && !!r.startOn;
+        const stmt = !!firstBill && next === firstBill;
         const toBill = stmt ? flats.filter(o => !o.exempt && balance(o) > 0).length : flats.filter(o => isBillingDay(o, next)).length;
         const ut = r.utilities[0], utDone = ut ? flats.filter(o => S.charges.some(c => c.ownerId === o.id && c.period === np && c.kind === ut && c.amount)).length : 0;
         // 26 Nov 2026: what the engine really does: each bill goes out `billLead` days before the customer's own due
         // date (it is the first reminder, in the accountant's To do), and a late warning `warnAfter` days after it if
         // still unpaid (the accountant chooses whether to add the fine when sending it).
-        const due = stmt ? openingDue() : addDays(next, r.billLead), warn = addDays(due, r.warnAfter);
+        const due = stmt ? openingDue() : next.slice(8) === '15' ? `${nextMonth(next.slice(0, 7))}-01` : addDays(next, r.billLead), warn = addDays(due, r.warnAfter);
         const late = S.owners.filter(o => o.status === 'active').flatMap(o => billsOf(o)).filter(b => b.months > 0 && unpaidMaint(b) > 0 && b.dueDate < S.today && !b.fined).length;
         const steps = [
-          { k: String(+next.slice(8)), title: stmt ? 'Statements go out' : 'Bills go out', sub: `${fds(next)} · ${hour12(r.sendHour)} · ${stmt ? 'to every customer with a balance' : `${r.billLead} days before the due date`}`, tag: `${toBill} flat${toBill === 1 ? '' : 's'}`, tone: 'blue' as const },
-          { k: String(+due.slice(8)), title: 'Due date', sub: fds(due), tag: stmt ? 'old dues' : 'each customer\'s own day', tone: 'red' as const },
+          { k: String(+next.slice(8)), title: stmt ? 'Reminders go out' : 'Bills go out', sub: `${fds(next)} · ${hour12(r.sendHour)} · ${stmt ? 'old arrears and bills, to every customer with a balance' : 'on the 15th, for the 1st'}`, tag: `${toBill} flat${toBill === 1 ? '' : 's'}`, tone: 'blue' as const },
+          { k: String(+due.slice(8)), title: 'Due date', sub: fds(due), tag: stmt ? 'old arrears and 2026' : 'the 1st', tone: 'red' as const },
           { k: '!', title: 'Late warning', sub: `${fds(warn)} · ${r.warnAfter} days after`, tag: late ? `${late} bill${late === 1 ? '' : 's'} past due now` : 'if still unpaid', tone: 'amber' as const },
           { k: '%', title: `Fine ${r.feePct}%`, sub: 'with the late warning', tag: 'the accountant chooses', tone: 'grey' as const }];
-        return <div className="card lv-cyclecard"><div className="card-row"><h3>Billing cycle <small>{stmt ? `Go-live statements on ${fd(next)}` : `Next bills on ${fd(next)}`} at {hour12(r.sendHour)} · each customer on their own billing date</small></h3><Go href={`${P}/settings#fine`} className="btn sm">Fine {r.feePct}%</Go></div>
+        return <div className="card lv-cyclecard"><div className="card-row"><h3>Billing cycle <small>{stmt ? `Reminders on ${fd(next)}` : `Next bills on ${fd(next)}`} at {hour12(r.sendHour)} · each customer on their own billing date</small></h3><Go href={`${P}/settings#fine`} className="btn sm">Fine {r.feePct}%</Go></div>
           <Cycle steps={steps} at={0} />
           <div className="desk-acts">
             {ut && mgr ? <Go href={`${P}/utilities?period=${np}`} className="btn sm primary">Enter {ut.toLowerCase()} bills <span className="lv-mini">{utDone} of {flats.length}</span></Go> : null}

@@ -53,7 +53,7 @@ export default async function Customer({ params, searchParams }: { params: Promi
         <div className="card"><h3 data-hic="building" data-tone="blue">Flat and dates</h3>
           {kv([['Flat', <Go key="f" href={ownerHref(o)} className="link-btn">{o.apt}</Go>], ['Building', S.proj.name], ['Block · floor', [o.block && `Block ${o.block}`, o.floor].filter(Boolean).join(' · ') || '—'], ['Type', o.type],
             ['Possession', o.possessionKnown ? fd(o.possession) : 'not on file'], ...(past ? [['Left on', o.closedOn ? fd(o.closedOn) : '—'] as [string, React.ReactNode]] : []),
-            ['Billing plan', PLAN_LABEL[o.plan || 'monthly']], ...(!past && !o.exempt ? [['Due date', (() => { const sl = nextSlotFor(o); return `${sl ? `Next due ${fd(sl.due)}` : '—'} · ${o.dueFrom ? 'own date' : `the ${ord(dueDayOf(o))} (possession day)`}`; })()] as [string, React.ReactNode]] : []), ['Status', pill(st)],
+            ['Billing plan', PLAN_LABEL[o.plan || 'monthly']], ...(!past && !o.exempt ? [['Due date', (() => { const sl = nextSlotFor(o); return `${sl ? `Next due ${fd(sl.due)}` : '—'} · ${o.dueFrom ? 'own date' : 'default (from 1 Jan)'}`; })()] as [string, React.ReactNode]] : []), ['Status', pill(st)],
             ...(!past && !o.exempt ? [['Next bill', fd(nextBillFor(o))] as [string, React.ReactNode]] : []),
             ...(o.meterIn ? [['Meter at possession', `${o.meterIn.reading}`] as [string, React.ReactNode]] : []), ...(o.meterOut ? [['Meter at leaving', `${o.meterOut.reading}`] as [string, React.ReactNode]] : []),
             ...(before.length ? [['Before them', <span key="b">{before.map(link)}</span>] as [string, React.ReactNode]] : [])])}

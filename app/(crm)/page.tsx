@@ -165,7 +165,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
       const per = states.map(s => ({ p: s.proj, n: s.owners.filter(o => o.status === 'active' && !o.possessionKnown && !o.dueFrom).length })).filter(x => x.n), n = per.reduce((a, x) => a + x.n, 0);
       if (!n) return null;
       return <div className="strip nopos-card" data-tone="violet"><IcTile n="key" tone="violet" />
-        <div className="strip-t"><b>{n} customer{n === 1 ? '' : 's'} with no possession date</b><span>Due on the 1st until a date is added · {per.map(x => `${x.p.name}: ${x.n}`).join(' · ')}{staff.role === 'admin' ? '' : ' · your dates go to the Admin for approval'}</span></div>
+        <div className="strip-t"><b>{n} customer{n === 1 ? '' : 's'} with no possession date</b><span>For the records (dues follow the 1 January schedule) · {per.map(x => `${x.p.name}: ${x.n}`).join(' · ')}{staff.role === 'admin' ? '' : ' · your dates go to the Admin for approval'}</span></div>
         <A href="/possession" className="btn sm primary"><Ic n="plus" s={14} /> Add possession dates</A></div>;
     })()}
     {(() => {
@@ -201,7 +201,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
       </div>
       <div className="lv-next"><div className="l">{starts ? 'BILLING STARTS' : 'NEXT BILLS'}</div>
         <div className="lv-next-r"><CalBadge date={nextBill} /><div><b className="H">{daysTo === 0 ? 'Today' : daysTo === 1 ? 'Tomorrow' : <><Num v={daysTo}>{daysTo}</Num> days to go</>}</b><small>{starts ? `Statements of dues · monthly charges from ${fm(st.find(x => x.firstBill === starts)?.s.goLive.slice(0, 7) || starts.slice(0, 7))}` : `${fd(nextBill)}`}{r0 ? ` · ${hour12(r0.sendHour)}` : ''}</small></div></div>
-        {r0 ? <div className="lv-mini-cycle" title="Each customer has their own due date (their possession day, by plan): the bill goes out before it, the late warning after it"><span><b>{r0.billLead}d</b>Bill before due</span><span><b>Own</b>Due date</span><span><b>{r0.warnAfter}d</b>Late warning after</span><span><b>{r0.feePct}%</b>Fine</span></div> : null}</div>
+        {r0 ? <div className="lv-mini-cycle" title="Every customer is due on 1 January by default, then by their plan (the 1st of each month, every 3 months, or every 1 January): the bill goes out on the 15th before, the late warning after"><span><b>15th</b>Bill goes out</span><span><b>1st</b>Due date</span><span><b>{r0.warnAfter}d</b>Late warning after</span><span><b>{r0.feePct}%</b>Fine</span></div> : null}</div>
     </section>
 
     {(() => {
@@ -223,7 +223,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
           {row('Past due', rs(b.pastDue), `${b.nPastDue} customer${b.nPastDue === 1 ? '' : 's'}`, b.nPastDue ? 'bad' : '')}
           {b.elec ? row('Electricity', `${rs(b.elec.collected)} of ${rs(b.elec.billed)}`, `unpaid ${short(b.elec.unpaid)}`) : null}
           {b.gen ? row('Generator', rs(b.gen.billed), `${b.gen.flats} flat${b.gen.flats === 1 ? '' : 's'} on the list`) : null}
-          {b.noPos ? row('No possession date', String(b.noPos), 'due on the 1st', 'warn') : null}
+          {b.noPos ? row('No possession date', String(b.noPos), 'for the records', 'warn') : null}
           {b.requests ? row(staff.role === 'admin' ? 'Requests to decide' : 'Your requests waiting', String(b.requests)) : null}
           <div className="bs-acts"><A href={`/reports?r=month&p=${b.pid}`} className="btn sm"><Ic n="chart" s={14} /> Monthly report</A><A href={`/reports?o=1&p=${b.pid}`} className="btn sm"><Ic n="alert" s={14} /> Defaulters</A></div>
         </div>)}</div></>;
