@@ -120,3 +120,16 @@ html[data-fast] .phx-credit .phx-rule img{box-shadow:0 0 0 1px var(--phx-accent)
 .dc-bad{margin:6px 0 0;color:#c0392b;font-weight:600;font-size:13px}
 html[data-theme=dark] .dc-bad{color:#ff8a7a}
 .m-body > .m-err{margin-bottom:12px}
+
+/* ---------- Approvals (update 169): the note box and Reject / Ask for changes / Approve stay inside the card ---------- */
+.apv { min-width: 0 }
+.apv-act { width: clamp(270px, 34%, 360px); min-width: 0; max-width: 100%; box-sizing: border-box }
+.apv-act input[type="text"] { box-sizing: border-box; max-width: 100%; min-width: 0; text-overflow: ellipsis }
+.apv-btns { flex-wrap: wrap; min-width: 0 }
+.apv-btns .btn { white-space: nowrap; flex: 0 1 auto }
+/* not enough room beside the details (narrow window or zoomed in): the actions go underneath, full width */
+@media (max-width: 1100px) {
+  .apv { flex-direction: column; align-items: stretch }
+  .apv-act { width: 100% }
+  .apv-btns { justify-content: flex-start }
+}
