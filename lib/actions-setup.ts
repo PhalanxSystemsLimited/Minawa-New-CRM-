@@ -44,7 +44,7 @@ export async function setupCustomerAction(f: FormData) {
   const staff = await requireRole('accountant', 'admin'), pid = S(f, 'pid'), oid = S(f, 'oid'), apt = S(f, 'apt');
   const again = (msg: string): never => go(pid, 'customers', msg, `&nc=${encodeURIComponent(oid || apt || '1')}`);
   const name = S(f, 'name').replace(/\s+/g, ' '), phone = S(f, 'phone'), pos = S(f, 'possession'), cnicRaw = S(f, 'cnic');
-  const plan = ((NEW_PLANS as string[]).includes(S(f, 'plan')) ? S(f, 'plan') : 'monthly') as Plan;
+  const plan = ((NEW_PLANS as string[]).includes(S(f, 'plan')) ? S(f, 'plan') : 'annual') as Plan;
   const owed = Math.round(+S(f, 'owed').replace(/[,\s]/g, '') || 0), own = money(S(f, 'ownRate')), gen = f.get('generator') === 'on';
   if (!apt && !oid) again('Choose the apartment');
   if (!name) again('Write the customer\'s full name');

@@ -412,7 +412,7 @@ function createSlotBill(o: Owner, sl: Slot, d: string, withUtilities: boolean) {
   const total = Math.round(rateOf(o, sl.from) * n * frac);
   const gen = own ? 0 : Math.round(genFee(o, sl.from) * n * frac);
   const maint = total - gen, disc = discountFor(o, sl.from, total), cover = coverLabel(sl.from, sl.to);
-  const lines: BillLine[] = [{ kind: 'maintenance', label: `Maintenance, ${o.type}, ${cover}${part ? ` (${sl.days} of ${sl.full} days)` : sl.days > sl.full ? ` (${sl.days} days)` : ''}`, amount: maint }];
+  const lines: BillLine[] = [{ kind: 'maintenance', label: `Maintenance, ${o.type}, ${cover}${part ? ` (${sl.days} of ${sl.full} days)` : sl.days > sl.full ? ` (${sl.days} days)` : n > 1 && maint % n === 0 ? ` (${n} months × ${rs(maint / n)})` : ''}`, amount: maint }];
   if (gen) lines.push({ kind: 'generator', label: `Generator charges, ${cover}`, amount: gen });
   if (disc) lines.push({ kind: 'discount', label: `Discount${o.discount?.kind === 'pct' ? ` (${o.discount.value}%)` : ''}`, amount: -disc });
   const id = 'BL-' + (2600 + nid('bill'));

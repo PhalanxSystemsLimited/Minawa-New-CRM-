@@ -41,7 +41,7 @@ export async function importOwners(store: Store, proj: Project, staff: Staff, ro
           possession: r.possession || '2000-01-01', possessionKnown: !!r.possession,   // unknown: billed from go-live
           opening: Math.max(0, r.opening), openingLeft: Math.max(0, r.opening), credit: Math.max(0, -r.opening),
           exempt: r.exempt, director: r.director, exemptWhy: r.exempt && !r.director ? r.exemptWhy || 'Marked as on hold in the import, so this flat isn\'t billed until someone confirms it should be.' : null,
-          discount: r.discount ? { kind: 'fixed', value: r.discount, until: null } : null, rate: ownRate(r), invalidPhone: !r.phone, noPhone: !r.phone, plan: r.plan || 'monthly', floor: r.floor || '',
+          discount: r.discount ? { kind: 'fixed', value: r.discount, until: null } : null, rate: ownRate(r), invalidPhone: !r.phone, noPhone: !r.phone, plan: r.plan || 'annual', floor: r.floor || '',
           notes: [{ d: s.today, by: 'Import', text: `Imported from ${source}${r.notes.length ? ': ' + r.notes.join('; ') : ''}. Opening balance ${r.opening < 0 ? rs(-r.opening) + ' credit' : rs(r.opening)}.${r.possession ? '' : ' No possession date, so billed on the 1st for now.'}` }] });
         s.owners.push(o); added++;
         if (r.opening) s.entries.push({ id: 'E' + nid('e'), ownerId: o.id, project: pid, d: first ? addDays(goLive, -1) : s.today, kind: 'opening', amount: r.opening, desc: r.opening > 0 ? 'Opening balance · unpaid before the new system' : 'Opening credit · paid ahead', ref: null, pid: null });

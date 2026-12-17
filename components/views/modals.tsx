@@ -399,7 +399,7 @@ export function PossessionModal({ preset = '', back = '' }: { preset?: string; b
     <h4 className="form-h">3 · Possession</h4>
     <div className="grid2" style={{ gap: 10 }}>
       <div className="form-row"><label htmlFor="np-d">Possession date</label><input id="np-d" name="possession" type="date" required defaultValue={S.today} /></div>
-      <div className="form-row"><label htmlFor="np-pl">Billing plan (maintenance)</label><select id="np-pl" name="plan" defaultValue={pre?.plan || 'monthly'}>{NEW_PLANS.map(k => <option key={k} value={k}>{PLAN_LABEL[k]}</option>)}</select></div>
+      <div className="form-row"><label htmlFor="np-pl">Billing plan (maintenance)</label><select id="np-pl" name="plan" defaultValue={pre?.plan || 'annual'}>{NEW_PLANS.map(k => <option key={k} value={k}>{PLAN_LABEL[k]}</option>)}</select></div>
       <div className="form-row"><label htmlFor="np-mr">Meter reading now <span className="req"> required</span></label><input id="np-mr" name="reading" type="number" min="0" step="1" required inputMode="numeric" placeholder="e.g. 12450" /><div className="cell-sub">The electricity meter&apos;s current reading, on the day of possession.</div></div>
     </div>
     <div className="form-row"><label htmlFor="np-x">Note (optional)</label><input id="np-x" name="note" type="text" placeholder="e.g. Keys handed over" /></div>

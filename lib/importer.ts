@@ -4,7 +4,7 @@ import { normType } from './defaults';
 
 export interface ImportRow {
   apt: string; block: string; type: string; name: string; phone: string; email: string;
-  possession: string | null; opening: number; rate: number | null; yearly?: number | null; discount: number; exempt: boolean; director: boolean; notes: string[]; exemptWhy?: string | null; plan: 'monthly' | 'quarterly' | 'annual'; floor?: string;
+  possession: string | null; opening: number; rate: number | null; yearly?: number | null; discount: number; exempt: boolean; director: boolean; notes: string[]; exemptWhy?: string | null; plan: 'monthly' | 'quarterly' | 'sixmonthly' | 'annual'; floor?: string;
   line: number;
 }
 export interface ImportResult { rows: ImportRow[]; problems: { line: number; apt: string; text: string }[]; types: string[]; rates: Record<string, number>; goLive: string | null; source: string }
@@ -89,7 +89,7 @@ export function fromCsv(text: string): ImportResult {
     if (g('remarks')) notes.push(g('remarks'));
     out.push({ apt, block, type, name: g('name'), phone, email: g('email'), possession, opening: Number.isNaN(opening) ? 0 : opening,
       rate: !Number.isNaN(rate) && rate ? rate : null, yearly: yearly || null, discount: Number.isNaN(monthlyDiscount) ? 0 : monthlyDiscount, exempt: yes(g('exempt')), director: /director/i.test(g('exempt')),
-      notes, line, floor, plan: /quart/i.test(g('plan')) ? 'quarterly' : /ann|year/i.test(g('plan')) ? 'annual' : 'monthly' });
+      notes, line, floor, plan: /quart/i.test(g('plan')) ? 'quarterly' : /month/i.test(g('plan')) ? 'monthly' : /six|half/i.test(g('plan')) ? 'sixmonthly' : 'annual' });
   });
   const types = [...new Set(out.map(r => r.type))];
   return { rows: out, problems, types, rates: {}, goLive: null, source: 'CSV' };
@@ -102,7 +102,7 @@ export function fromScriptJson(text: string): ImportResult {
     if (!r.possession) problems.push({ line: i + 1, apt: r.apt, text: 'No possession date: billed on the 1st until one is added' });
     problems.push({ line: i + 1, apt: r.apt, text: 'No WhatsApp number yet' });
     return { apt: r.apt.replace(/#\d+$/, ''), block: r.block, type: normType(r.type), name: r.name, phone: '', email: '', possession: r.possession, opening: r.opening, rate: r.standardRate ? null : (r.rate || null),
-      discount: r.monthlyDiscount || 0, exempt: !!r.hold, director: false, notes: r.notes || [], line: i + 1, plan: 'monthly' as const };
+      discount: r.monthlyDiscount || 0, exempt: !!r.hold, director: false, notes: r.notes || [], line: i + 1, plan: 'annual' as const };
   });
   return { rows, problems, types: [...new Set(rows.map(r => r.type))], rates: Object.fromEntries(j.meta.rates.map(r => [normType(r.type), r.monthly])), goLive: j.meta.goLive, source: j.meta.source };
 }

@@ -479,7 +479,7 @@ export const pendingProject = () => cur().approvals.filter(a => !a.ownerId && a.
 export function addPossession(c: Record<string, unknown>, who: string) {
   checkPossession(c);
   const S = cur(), apt = String(c.apt).toUpperCase(), phone = String(c.phone || ''), possession = String(c.possession);
-  const plan = (['monthly', 'sixmonthly', 'annual', 'quarterly'].includes(String(c.plan)) ? String(c.plan) : 'monthly') as Plan;
+  const plan = (['monthly', 'sixmonthly', 'annual', 'quarterly'].includes(String(c.plan)) ? String(c.plan) : 'annual') as Plan;
   // A vacant apartment (its last customer left): the new customer takes over the same apartment record.
   const prev = S.owners.filter(x => x.status === 'closed' && x.apt.toUpperCase() === apt).sort((a, b) => (b.closedOn || '').localeCompare(a.closedOn || ''))[0];
   const rd = c.reading != null && String(c.reading) !== '' && Number.isFinite(Number(c.reading)) ? { d: possession, reading: Number(c.reading) } : null;

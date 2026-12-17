@@ -130,7 +130,7 @@ export async function possessionAction(fdata: FormData) {
   const back = /^\/(apartments|p\/)/.test(b0) && !b0.startsWith('//') ? b0.replace(/[?&]m=possession\b.*$/, '') : `/p/${pid}/apartments`;
   const c = { apt: S(fdata, 'apt').toUpperCase(), block: S(fdata, 'block'), floor: S(fdata, 'floor'), type: S(fdata, 'type'), name: S(fdata, 'name').replace(/\s+/g, ' '), phone: S(fdata, 'phone'), email: S(fdata, 'email'),
     cnic: normCnic(S(fdata, 'cnic')) || '', cnicExpiry: S(fdata, 'cnicExpiry'), cnicAddress: S(fdata, 'cnicAddress').replace(/\s+/g, ' '),
-    possession: S(fdata, 'possession'), plan: S(fdata, 'plan') || 'monthly', note: S(fdata, 'note'), reading: S(fdata, 'reading'),
+    possession: S(fdata, 'possession'), plan: S(fdata, 'plan') || 'annual', note: S(fdata, 'note'), reading: S(fdata, 'reading'),
     // 7 Dec 2026: a rented flat: its WhatsApp messages can go to the tenant instead of the owner.
     tenantOn: fdata.get('tenantOn') === 'on', tenantName: S(fdata, 'tenantName').replace(/\s+/g, ' '), tenantPhone: S(fdata, 'tenantPhone') };
   const again = `${back}${back.includes('?') ? '&' : '?'}m=possession${/^\/apartments\/?(\?|$)/.test(back) && !/[?&]p=/.test(back) ? `&p=${pid}` : ''}&pp=${encodeURIComponent(back)}${c.apt ? `&flat=${encodeURIComponent(c.apt)}` : ''}`;
