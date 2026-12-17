@@ -9,7 +9,7 @@ import { PLAN_LABEL, PLAN_MONTHS, isPlan } from './types';
 import { blankOwner } from './seed';
 import { normPhone } from './importer';
 import { cur, log, at, nid, ownerById, balance, nextPeriodFor, rateOf, cardRate, billDateOf, hasGenerator, waive, rateTypes, rateFor, resyncFines,
-  sendDues, pushMsg, quietly, runDaily, nextBillFor, anchorOf, reversePayment, correctCurrentBill, dueDayOf, leaveFigures, finalizeLeave, unitOf, periodLabel, isUtilBill, nextSlotFor, firstBillDate } from './engine';
+  sendDues, pushMsg, quietly, runDaily, nextBillFor, anchorOf, reversePayment, correctCurrentBill, dueDayOf, leaveFigures, finalizeLeave, unitOf, periodLabel, isUtilBill, nextSlotFor, firstBillDate, currentBill } from './engine';
 import { fd, fm, rs, ord, addDays, diff } from './fmt';
 import { keepCustIds, nextCustId, flatByApt, flatList } from './people';
 import { finalElec, billFinal, meterMode, hasFine, addElecFine } from './meter';
@@ -182,6 +182,11 @@ function check(o: Owner | null, kind: ApprovalKind, c: Record<string, unknown>) 
   }
   if (!o || o.status !== 'active') throw new Error('This apartment has no current owner.');
   if (kind === 'discount' && c.kind === 'pct' && num(c.value) > 100) throw new Error('A percentage discount can be at most 100');
+  if (kind === 'discount' && c.kind !== 'none' && num(c.value) > 0) {   // 17 Dec 2026: a discount that could never be used
+    const from = `${nextPeriodFor(o)}-01`;
+    if (c.until && String(c.until) < from) throw new Error(`The next bill is for ${fm(from.slice(0, 7))}, so a discount ending on ${fd(String(c.until))} would never be used. Leave "Ends on" empty or pick a later date. To lower what ${o.name} owes now (old dues), use Adjustment › Credit or waiver instead.`);
+    if (c.apply === 'current' && !currentBill(o)) c.apply = 'next';   // no bill yet to correct: it starts with the first bill
+  }
   if (kind === 'discount' && c.kind === 'fixed') {   // 17 Dec 2026: more than the whole bill is a typing slip (or meant as a percent)
     const m = PLAN_MONTHS[o.plan || 'monthly'] || 1, bill = feeNow(o).fee * m;
     if (bill > 0 && num(c.value) > bill) throw new Error(`${rs(num(c.value))} is more than the whole ${m === 1 ? 'monthly bill' : `bill for ${m} months`} (${rs(bill)}). Enter the rupees taken off each bill.`);

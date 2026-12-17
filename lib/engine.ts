@@ -130,6 +130,13 @@ export function discountFor(o: Owner, d: string, amount: number) {
   if (x.until && d > x.until) return 0;
   return x.kind === 'pct' ? Math.round(amount * x.value / 100) : Math.min(x.value, amount);
 }
+/** 17 Dec 2026: whether a discount will come off any bill still to be made. A discount whose end date is before the
+ *  first month not billed yet never applies (e.g. "until 31 Dec 2026" on a customer whose bills start in Jan 2027). */
+export function discountUse(o: Owner): { on: boolean; from: string; ended: boolean } | null {
+  const x = o.discount; if (!x || !x.value) return null;
+  const from = `${nextPeriodFor(o)}-01`;
+  return { on: !x.until || x.until >= from, from, ended: !!x.until && x.until < S.today };
+}
 /** The bill day in a month (the 25th, or the last day of a shorter month). */
 export function billingDay(_o: Owner | null, y: number, m: number) { return Math.min(R().billDay, dim(y, m)); }
 export const billDateOf = (p: string) => `${p}-${String(billingDay(null, +p.slice(0, 4), +p.slice(5, 7))).padStart(2, '0')}`;

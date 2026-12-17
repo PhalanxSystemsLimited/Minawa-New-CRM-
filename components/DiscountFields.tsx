@@ -1,12 +1,13 @@
 'use client';
 // The discount form's fields (17 Dec 2026): the value box follows the type. "Percentage" asks for a percent (1 to 100),
 // "Fixed amount" asks for rupees off each bill (up to the bill), "No discount" asks for nothing. A line underneath
-// shows what one bill comes to with it, so a wrong figure is seen before it is sent.
+// shows what one bill comes to with it, so a wrong figure is seen before it is sent. It also says that a discount works
+// on bills still to come, not on what is owed already (that is an Adjustment › Credit).
 import { useState } from 'react';
 
 const rs = (n: number) => 'Rs ' + Math.round(n).toLocaleString('en-US');
 
-export function DiscountFields({ kind, value, until, fee, months, today }: { kind: string; value: number; until: string; fee: number; months: number; today: string }) {
+export function DiscountFields({ kind, value, until, fee, months, today, from, nextLabel, owes }: { kind: string; value: number; until: string; fee: number; months: number; today: string; from: string; nextLabel: string; owes: number }) {
   const [k, setK] = useState(kind === 'fixed' || kind === 'none' ? kind : 'pct');
   const [v, setV] = useState(value ? String(value) : '');
   const bill = fee * months, n = Math.max(0, Math.round(+v || 0));
@@ -30,7 +31,9 @@ export function DiscountFields({ kind, value, until, fee, months, today }: { kin
           : bill > 0 && n > 0 ? <p className="cell-sub dc-sum">{k === 'pct' ? `${n}% of the ${rs(fee)} monthly fee` : `${rs(off)} off each ${what}`}: the {what} of {rs(bill)} becomes <b>{rs(bill - off)}</b>.</p>
           : <p className="cell-sub dc-sum">{k === 'pct' ? `Enter the percent only, e.g. 10 for 10% (the monthly fee is ${rs(fee)}).` : `Enter the rupees taken off each ${what} (${rs(bill)}).`}</p>}
       </div>
-      <div className="form-row"><label htmlFor="dc-u">Ends on (optional)</label><input id="dc-u" name="until" type="date" min={today} defaultValue={until && until >= today ? until : ''} /></div>
+      <div className="form-row"><label htmlFor="dc-u">Ends on (optional)</label><input id="dc-u" name="until" type="date" min={from > today ? from : today} defaultValue={until && until >= from ? until : ''} />
+        <p className="cell-sub dc-sum">Leave empty to keep it until it is changed. An end date before {nextLabel} would mean it is never used.</p></div>
     </>}
+    <div className="callout dc-what"><div>A discount comes off the <b>monthly bills from the {nextLabel} bill</b>.{owes > 0 ? <> It does not lower the <b>{rs(owes)}</b> owed now (old dues). To take something off that, use <a href="?m=adjust">Adjustment › Credit or waiver</a>.</> : null}</div></div>
   </>;
 }

@@ -1,7 +1,7 @@
 // Modals, opened from the address (?m=… or ?doc=kind:id) so every one can be linked to and closed with Back.
 // Plain functions, called inside use(state, …).
 import type { Owner } from '@/lib/types';
-import { cur, ownerById, balance, duesBreakdown, billsOf, unpaid, getTarget, tgLists, isAdmin, apartments, aptOrder, feePct, sortedPayments, periodLabel, rateTypes, baseTypes, rateFor, nextBillDate, cardRate, billDateOf, nextPeriodFor, rateOf } from '@/lib/engine';
+import { cur, ownerById, balance, duesBreakdown, billsOf, unpaid, getTarget, tgLists, isAdmin, apartments, aptOrder, feePct, sortedPayments, periodLabel, rateTypes, baseTypes, rateFor, nextBillDate, cardRate, billDateOf, nextPeriodFor, rateOf, currentBill } from '@/lib/engine';
 import { PLAN_LABEL, NEW_PLANS, PLAN_MONTHS } from '@/lib/types';
 import { DiscountFields } from '@/components/DiscountFields';
 import { FixNumberForm } from '@/components/ResendChat';
@@ -230,11 +230,11 @@ export function OwnerModal({ m, o }: { m: string; o: Owner }) {
     case 'note': return <ModalShell title="Add note"><form action={act.noteAction} style={col}>{hidden(o)}<div className="form-row"><label htmlFor="nt">Note</label><textarea id="nt" name="text" required placeholder="e.g. Says he paid at the bank on Monday. Asked for the slip."></textarea></div><div className="m-actions"><CloseBtn /><Submit>Save note</Submit></div></form></ModalShell>;
     case 'discount': { const x = o.discount || { kind: 'pct', value: 0, until: '' }, np = nextPeriodFor(o);
       return <ModalShell title="Discount"><form action={act.discountAction} style={col}>{hidden(o)}
-        <DiscountFields kind={x.kind} value={x.value || 0} until={x.until || ''} fee={rateOf(o, billDateOf(np))} months={PLAN_MONTHS[o.plan || 'monthly'] || 1} today={S.today} />
+        <DiscountFields kind={x.kind} value={x.value || 0} until={x.until || ''} fee={rateOf(o, billDateOf(np))} months={PLAN_MONTHS[o.plan || 'monthly'] || 1} today={S.today} from={`${np}-01`} nextLabel={fm(np)} owes={bal} />
         {isAdmin() ? null : <div className="form-row"><label htmlFor="dc-w">Reason for the admin <span className="req">(required)</span></label><input id="dc-w" name="why" type="text" required placeholder="e.g. Agreed with the owner for paying the year in advance" /></div>}
         {isAdmin() ? <div className="callout">Applies to bills from the next billing day. Recorded with your name.</div>
           : <div className="callout warn"><div>An admin has to approve this first. Once approved, it applies to bills from the next billing day.</div></div>}
-        <ApplyTo />
+        {currentBill(o) ? <ApplyTo /> : <input type="hidden" name="apply" value="next" />}
         <div className="m-actions"><CloseBtn /><Submit>{isAdmin() ? 'Save discount' : 'Send for approval'}</Submit></div></form></ModalShell>; }
     case 'clearance': {
       if (bal > 0) {
