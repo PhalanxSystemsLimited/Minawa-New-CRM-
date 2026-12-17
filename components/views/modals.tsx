@@ -1,8 +1,9 @@
 // Modals, opened from the address (?m=… or ?doc=kind:id) so every one can be linked to and closed with Back.
 // Plain functions, called inside use(state, …).
 import type { Owner } from '@/lib/types';
-import { cur, ownerById, balance, duesBreakdown, billsOf, unpaid, getTarget, tgLists, isAdmin, apartments, aptOrder, feePct, sortedPayments, periodLabel, rateTypes, baseTypes, rateFor, nextBillDate, cardRate, billDateOf, nextPeriodFor } from '@/lib/engine';
-import { PLAN_LABEL, NEW_PLANS } from '@/lib/types';
+import { cur, ownerById, balance, duesBreakdown, billsOf, unpaid, getTarget, tgLists, isAdmin, apartments, aptOrder, feePct, sortedPayments, periodLabel, rateTypes, baseTypes, rateFor, nextBillDate, cardRate, billDateOf, nextPeriodFor, rateOf } from '@/lib/engine';
+import { PLAN_LABEL, NEW_PLANS, PLAN_MONTHS } from '@/lib/types';
+import { DiscountFields } from '@/components/DiscountFields';
 import { FixNumberForm } from '@/components/ResendChat';
 import { toggleGeneratorAction } from '@/lib/actions-generator';
 import { possessionAction, adjustAction, instalmentAction, dueAction, discontinueAction } from '@/lib/actions-desk';
@@ -227,11 +228,9 @@ export function OwnerModal({ m, o }: { m: string; o: Owner }) {
       <div className="callout warn">Notices and the disconnection flag pause until this date. If it passes unpaid, you get an alert and notices resume.</div>
       <div className="m-actions"><CloseBtn /><Submit>Save promise</Submit></div></form></ModalShell>;
     case 'note': return <ModalShell title="Add note"><form action={act.noteAction} style={col}>{hidden(o)}<div className="form-row"><label htmlFor="nt">Note</label><textarea id="nt" name="text" required placeholder="e.g. Says he paid at the bank on Monday. Asked for the slip."></textarea></div><div className="m-actions"><CloseBtn /><Submit>Save note</Submit></div></form></ModalShell>;
-    case 'discount': { const x = o.discount || { kind: 'pct', value: 0, until: '' };
+    case 'discount': { const x = o.discount || { kind: 'pct', value: 0, until: '' }, np = nextPeriodFor(o);
       return <ModalShell title="Discount"><form action={act.discountAction} style={col}>{hidden(o)}
-        <div className="form-row"><label htmlFor="dc-k">Type</label><select id="dc-k" name="kind" defaultValue={x.kind}><option value="pct">Percentage of the monthly fee</option><option value="fixed">Fixed amount off each bill</option><option value="none">No discount</option></select></div>
-        <div className="form-row"><label htmlFor="dc-v">Value (% or Rs)</label><input id="dc-v" name="value" type="number" min="0" step="1" defaultValue={x.value || ''} /></div>
-        <div className="form-row"><label htmlFor="dc-u">Ends on (optional)</label><input id="dc-u" name="until" type="date" defaultValue={x.until || ''} /></div>
+        <DiscountFields kind={x.kind} value={x.value || 0} until={x.until || ''} fee={rateOf(o, billDateOf(np))} months={PLAN_MONTHS[o.plan || 'monthly'] || 1} today={S.today} />
         {isAdmin() ? null : <div className="form-row"><label htmlFor="dc-w">Reason for the admin <span className="req">(required)</span></label><input id="dc-w" name="why" type="text" required placeholder="e.g. Agreed with the owner for paying the year in advance" /></div>}
         {isAdmin() ? <div className="callout">Applies to bills from the next billing day. Recorded with your name.</div>
           : <div className="callout warn"><div>An admin has to approve this first. Once approved, it applies to bills from the next billing day.</div></div>}

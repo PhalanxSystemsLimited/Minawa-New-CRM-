@@ -89,7 +89,11 @@ export async function noteAction(fdata: FormData) {
 }
 export async function discountAction(fdata: FormData) {
   const staff = await requireStaff(), pid = S(fdata, 'pid'), oid = S(fdata, 'oid'), k = S(fdata, 'kind'), v = Math.max(0, Math.round(+S(fdata, 'value') || 0));
-  if (k === 'pct' && v > 100) go(ownerPath(pid, oid, fdata), 'A percentage discount can be at most 100');
+  // 17 Dec 2026: a wrong figure keeps the form open with the reason shown in it (it used to close with only a toast).
+  const again = ownerPath(pid, oid, fdata) + '?m=discount', until = S(fdata, 'until');
+  if (k === 'pct' && v > 100) go(again, `A percentage discount can be at most 100. For ${v.toLocaleString('en-US')} rupees off each bill, choose "Fixed amount off each bill".`);
+  if ((k === 'pct' || k === 'fixed') && !v) go(again, k === 'pct' ? 'Enter the discount percent, e.g. 10' : 'Enter the amount taken off each bill');
+  if (until && until < todayPKT()) go(again, 'The end date has already passed. Leave it empty, or pick today or a later date.');
   // An admin's discount applies now; an accountant's waits for an admin's approval.
   const r = await attempt(() => mutate(pid, staff, s => changeOrRequest(needOwner(s, oid), 'discount', { kind: k === 'none' || !v ? 'none' : k, value: v, until: S(fdata, 'until') || null, apply: S(fdata, 'apply') === 'current' ? 'current' : 'next' }, S(fdata, 'why')), { send: false }));
   if (failed(r)) go(ownerPath(pid, oid, fdata) + '?m=discount', r.error);

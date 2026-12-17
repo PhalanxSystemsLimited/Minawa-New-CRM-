@@ -111,3 +111,12 @@ html[data-theme=dark] .phx-band{--phx-accent:#dcb765;--phx-line:rgba(220,183,101
 html[data-fast] .phx-credit .phx-rule img,html[data-fast] .phx-credit .phx-name b{transition:none}
 html[data-fast] .phx-credit .phx-rule img{box-shadow:0 0 0 1px var(--phx-accent),0 0 0 6px var(--phx-halo)}
 @media (max-width:900px){.phx-band .phx-credit{width:min(300px,80%)}.phx-credit .phx-name b{font-size:15px;letter-spacing:.2em}}
+
+/* ---------- Discount form (update 168): the value box follows the type; a refused form shows why inside it ---------- */
+.dc-val{display:flex;align-items:center;gap:8px}
+.dc-val input{flex:1;min-width:0}
+.dc-unit{font-weight:700;color:var(--muted);min-width:22px;text-align:center}
+.dc-sum{margin:6px 0 0}
+.dc-bad{margin:6px 0 0;color:#c0392b;font-weight:600;font-size:13px}
+html[data-theme=dark] .dc-bad{color:#ff8a7a}
+.m-body > .m-err{margin-bottom:12px}

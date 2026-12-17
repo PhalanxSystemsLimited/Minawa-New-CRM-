@@ -5,7 +5,7 @@
 // on the admin's Approvals page, with the accountant's reason (required), and applies only when an admin approves it.
 // Everything here runs inside the engine (lib/ops.mutate → use), on the project being changed.
 import type { Owner, Approval, ApprovalKind, Plan, Rules } from './types';
-import { PLAN_LABEL, isPlan } from './types';
+import { PLAN_LABEL, PLAN_MONTHS, isPlan } from './types';
 import { blankOwner } from './seed';
 import { normPhone } from './importer';
 import { cur, log, at, nid, ownerById, balance, nextPeriodFor, rateOf, cardRate, billDateOf, hasGenerator, waive, rateTypes, rateFor, resyncFines,
@@ -182,6 +182,10 @@ function check(o: Owner | null, kind: ApprovalKind, c: Record<string, unknown>) 
   }
   if (!o || o.status !== 'active') throw new Error('This apartment has no current owner.');
   if (kind === 'discount' && c.kind === 'pct' && num(c.value) > 100) throw new Error('A percentage discount can be at most 100');
+  if (kind === 'discount' && c.kind === 'fixed') {   // 17 Dec 2026: more than the whole bill is a typing slip (or meant as a percent)
+    const m = PLAN_MONTHS[o.plan || 'monthly'] || 1, bill = feeNow(o).fee * m;
+    if (bill > 0 && num(c.value) > bill) throw new Error(`${rs(num(c.value))} is more than the whole ${m === 1 ? 'monthly bill' : `bill for ${m} months`} (${rs(bill)}). Enter the rupees taken off each bill.`);
+  }
   if (kind === 'generator' && !hasGenerator()) throw new Error(`${cur().proj.name} has no generator rate card.`);
   if (kind === 'plan' && !['monthly', 'quarterly', 'sixmonthly', 'annual'].includes(String(c.plan))) throw new Error('Pick a billing plan');
   if (kind === 'apttype' && !rateTypes().includes(String(c.type))) throw new Error('Pick an apartment type that has a monthly fee');

@@ -32,8 +32,12 @@ export function useWithout() {
   return (...keys: string[]) => { const q = new URLSearchParams(sp.toString()); keys.forEach(k => q.delete(k)); const s = q.toString(); return path + (s ? '?' + s : ''); };
 }
 export function ModalShell({ title, wide, children, closeKeys = ['m', 'doc', 'id', 'flash'] }: { title: string; wide?: boolean; children: ReactNode; closeKeys?: string[] }) {
-  const r = useRouter(), without = useWithout(), card = useRef<HTMLDivElement>(null);
+  const r = useRouter(), without = useWithout(), card = useRef<HTMLDivElement>(null), sp = useSearchParams();
   const close = () => r.replace(without(...closeKeys), { scroll: false });
+  // 17 Dec 2026: a form that comes back open (?m=…&t=…) was refused; the reason shows inside it, not only as a toast
+  // that is easy to miss (an accountant took a refused discount for one sent to the Admin).
+  const [err, setErr] = useState<string | null>(sp.get('t'));
+  useEffect(() => { const t = sp.get('t'); if (t) setErr(t); }, [sp]);
   useEffect(() => {
     // The first field you can type in (7 Dec 2026: not a hidden helper or a read-only field), without scrolling the window.
     const f = Array.from(card.current?.querySelectorAll<HTMLElement>('input:not([type=radio]):not([type=checkbox]):not([type=hidden]):not([tabindex="-1"]):not([aria-hidden="true"]):not([readonly]):not([disabled]),select:not([disabled]),textarea:not([readonly]),button.primary') || [])
@@ -48,7 +52,7 @@ export function ModalShell({ title, wide, children, closeKeys = ['m', 'doc', 'id
       <div className="m-back" onClick={close}></div>
       <div ref={card} className={'m-card' + (wide ? ' wide' : '')} role="dialog" aria-modal="true" aria-label={title}>
         <div className="m-head"><h3>{title}</h3><a className="icon m-x" href={without(...closeKeys)} role="button" aria-label="Close" onClick={e => { e.preventDefault(); e.stopPropagation(); close(); }}>×</a></div>
-        <div className="m-body">{children}</div>
+        <div className="m-body">{err ? <div className="callout bad m-err" role="alert"><div>{/^not (saved|sent)/i.test(err) ? null : <b>Not saved. </b>}{err}</div></div> : null}{children}</div>
       </div>
     </div>
   );
